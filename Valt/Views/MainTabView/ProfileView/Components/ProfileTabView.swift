@@ -8,7 +8,7 @@ struct ProfileTabView: View {
         HStack(spacing: 0) {
             tabButton(image: "homeCardsIcon", tab: .all)
             tabButton(image: "favoriteIcon", tab: .favorited)
-            tabButton(image: "publishIcon", tab: .published)
+            tabButton(image: "arrow.2.squarepath", isSystem: true, tab: .reposted)
             tabButton(image: "hideIcon", tab: .hidden)
         }
         .padding(.horizontal, 15)
@@ -23,21 +23,30 @@ struct ProfileTabView: View {
     }
     
     @ViewBuilder
-    private func tabButton(image: String, tab: ProfileTab) -> some View {
+    private func tabButton(image: String, isSystem: Bool = false, tab: ProfileTab) -> some View {
         Button {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
                 selectedTab = tab
             }
         } label: {
             VStack(spacing: 8) {
-                Image(image)
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .frame(width: 20, height: 20)
-                    .foregroundColor(Color("TextColor"))
-                    .opacity(selectedTab == tab ? 1.0 : 0.4)
-                    .padding(.bottom, 2)
+                if isSystem {
+                    Image(systemName: image)
+                        .font(.system(size: 18, weight: .medium))
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(Color("TextColor"))
+                        .opacity(selectedTab == tab ? 1.0 : 0.4)
+                        .padding(.bottom, 2)
+                } else {
+                    Image(image)
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(Color("TextColor"))
+                        .opacity(selectedTab == tab ? 1.0 : 0.4)
+                        .padding(.bottom, 2)
+                }
                 
                 ZStack {
                     Rectangle()

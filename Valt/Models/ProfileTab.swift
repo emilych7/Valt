@@ -1,3 +1,5 @@
-enum ProfileTab {
-    case all, favorited, published, hidden
+enum ProfileTab: Hashable {
+    case all, favorited, reposted, hidden
+    
+    static let published = ProfileTab.reposted
 }

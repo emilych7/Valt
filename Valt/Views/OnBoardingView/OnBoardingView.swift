@@ -25,7 +25,7 @@ struct OnBoardingView: View {
             }
         }
         .background(ellipseBackground, alignment: .center)
-        .background(Color("AppBackgroundColor"))
+        .background(Color("TextFieldBackground").ignoresSafeArea())
         .ignoresSafeArea(.keyboard)
         .overlay(bottomButtons, alignment: .bottom)
         .overlay(topNavigationBar, alignment: .top)
@@ -52,13 +52,13 @@ struct OnBoardingView: View {
         let screenWidth = onBoardingViewModel.getScreenBounds().width
 
         return Ellipse()
-            .fill(Color("TextFieldBackground"))
+            .fill(Color("AppBackgroundColor"))
             .overlay(
                 Ellipse()
                     .stroke(
                         LinearGradient(
                             colors: [
-                                Color("TextFieldBackground"),
+                                Color("AppBackgroundColor"),
                                 Color("ValtRed").opacity(0.60),
                                 Color("ValtRed").opacity(0.95)
                             ],

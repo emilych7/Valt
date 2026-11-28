@@ -12,6 +12,73 @@ struct Draft: Identifiable, Codable, Equatable {
     var isPublished: Bool
     var prompt: String?
     var isPrompted: Bool
+    var isReposted: Bool = false
+    var repostedFromUsername: String? = nil
+    var originalNoteID: String? = nil
+    
+    init(
+        id: String,
+        userID: String,
+        title: String,
+        content: String,
+        timestamp: Date,
+        isFavorited: Bool,
+        isHidden: Bool,
+        isArchived: Bool,
+        isPublished: Bool,
+        prompt: String? = nil,
+        isPrompted: Bool = false,
+        isReposted: Bool = false,
+        repostedFromUsername: String? = nil,
+        originalNoteID: String? = nil
+    ) {
+        self.id = id
+        self.userID = userID
+        self.title = title
+        self.content = content
+        self.timestamp = timestamp
+        self.isFavorited = isFavorited
+        self.isHidden = isHidden
+        self.isArchived = isArchived
+        self.isPublished = isPublished
+        self.prompt = prompt
+        self.isPrompted = isPrompted
+        self.isReposted = isReposted
+        self.repostedFromUsername = repostedFromUsername
+        self.originalNoteID = originalNoteID
+    }
+    
+    init(
+        id: String,
+        userID: String,
+        title: String,
+        content: String,
+        timestamp: Date,
+        isFavorited: Bool,
+        isHidden: Bool,
+        isArchived: Bool,
+        isPublished: Bool,
+        isReposted: Bool,
+        repostedFromUsername: String? = nil,
+        originalNoteID: String? = nil,
+        prompt: String? = nil,
+        isPrompted: Bool = false
+    ) {
+        self.id = id
+        self.userID = userID
+        self.title = title
+        self.content = content
+        self.timestamp = timestamp
+        self.isFavorited = isFavorited
+        self.isHidden = isHidden
+        self.isArchived = isArchived
+        self.isPublished = isPublished
+        self.prompt = prompt
+        self.isPrompted = isPrompted
+        self.isReposted = isReposted
+        self.repostedFromUsername = repostedFromUsername
+        self.originalNoteID = originalNoteID
+    }
     
     // Allows updating a field by name
     mutating func updateField(key: String, value: Any) {
@@ -32,6 +99,12 @@ struct Draft: Identifiable, Codable, Equatable {
             self.isArchived = value as? Bool ?? self.isArchived
         case "isPublished":
             self.isPublished = value as? Bool ?? self.isPublished
+        case "isReposted":
+            self.isReposted = value as? Bool ?? self.isReposted
+        case "repostedFromUsername":
+            self.repostedFromUsername = value as? String
+        case "originalNoteID":
+            self.originalNoteID = value as? String
         case "prompt":
             self.prompt = value as? String
         case "isPrompted":

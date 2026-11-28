@@ -18,14 +18,17 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             GeometryReader { geometry in
                 let screenWidth = geometry.size.width
                 let screenHeight = geometry.size.height
                 
                 ZStack(alignment: .leading) {
                     HStack(spacing: 0) {
-                        ExploreView(homeViewModel: homeViewModel)
+                        ExploreView()
+                            .frame(width: screenWidth, height: screenHeight)
+                        
+                        PromptsView(homeViewModel: homeViewModel)
                             .frame(width: screenWidth, height: screenHeight)
                         
                         NewDraftView(userViewModel: userViewModel, isActive: selection == .home)
@@ -34,7 +37,7 @@ struct MainTabView: View {
                         ProfileView(mainTabSelection: $selection)
                             .frame(width: screenWidth, height: screenHeight)
                     }
-                    .frame(width: screenWidth * 3, height: screenHeight, alignment: .leading)
+                    .frame(width: screenWidth * 4, height: screenHeight, alignment: .leading)
                     .offset(x: -CGFloat(selection.index) * screenWidth + dragOffset)
                 }
                 .frame(width: screenWidth, height: screenHeight, alignment: .leading)
@@ -51,22 +54,17 @@ struct MainTabView: View {
                     }
                 )
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(.keyboard, edges: tabManager.isTabBarHidden ? .bottom : [])
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !tabManager.isTabBarHidden {
-                    VStack(spacing: 0) {
-                        Rectangle()
-                            .fill(Color("TextColor").opacity(0.1))
-                            .frame(height: 1)
-                        
-                        CustomTabBar(selection: $selection, userViewModel: userViewModel)
-                            .background(Color("AppBackgroundColor"))
-                    }
+            .ignoresSafeArea(edges: .bottom)
+            
+            if !tabManager.isTabBarHidden {
+                CustomTabBar(selection: $selection, userViewModel: userViewModel)
+                    .padding(.bottom, 6)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .background(Color("AppBackgroundColor").ignoresSafeArea())
         .onChange(of: selection) { _, _ in
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
@@ -135,43 +133,111 @@ struct MainTabView: View {
 struct CustomTabBar: View {
     @Binding var selection: ContentTabViewSelection
     @ObservedObject var userViewModel: UserViewModel
+    @Namespace private var tabNamespace
     
-    let iconSize: CGFloat = 25
-    let profileSize: CGFloat = 25
+    private let iconSize: CGFloat = 19
+    private let profileSize: CGFloat = 21
 
     var body: some View {
-        HStack(spacing: 0) {
-            TabButton(
-                title: "Explore",
+        HStack(spacing: 6) {
+            tabButton(
+                imageName: "searchIcon",
+                tab: .explore
+            )
+            tabButton(
                 imageName: "promptsIcon",
-                tab: .explore,
-                selection: $selection,
-                size: iconSize
+                tab: .prompts
             )
-            TabButton(
-                title: "Create",
+            tabButton(
                 imageName: "createIcon",
-                tab: .home,
-                selection: $selection,
-                size: iconSize
+                tab: .home
             )
-            Button(action: {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                    selection = .profile
-                }
-            }) {
-                VStack(spacing: 6) {
-                    profileIcon
-                    Text("Profile")
-                        .font(.custom("OpenSans-SemiBold", size: 11))
-                }
-                .frame(maxWidth: .infinity)
-                .foregroundColor(selection == .profile ? Color("TextColor") : Color("TextColor").opacity(0.4))
-            }
+            profileTabButton
         }
-        .padding(.top, 10)
-        .padding(.bottom, 5)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .background {
+            Capsule(style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(Color("TextColor").opacity(0.09), lineWidth: 0.8)
+                )
+                .shadow(
+                    color: Color.black.opacity(0.07),
+                    radius: 12,
+                    x: 0,
+                    y: 4
+                )
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 25)
+    }
+
+    private func tabButton(imageName: String, tab: ContentTabViewSelection) -> some View {
+        Button {
+            triggerSelection(tab)
+        } label: {
+            Image(imageName)
+                .resizable()
+                .renderingMode(.template)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: iconSize, height: iconSize)
+                .scaleEffect(selection == tab ? 1.08 : 1.0)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .contentShape(Capsule(style: .continuous))
+                .foregroundColor(selection == tab ? Color("TextColor") : Color("TextColor").opacity(0.42))
+                .background {
+                    if selection == tab {
+                        Capsule(style: .continuous)
+                            .fill(Color("TextColor").opacity(0.08))
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .stroke(Color("TextColor").opacity(0.06), lineWidth: 0.5)
+                            )
+                            .matchedGeometryEffect(id: "activeTabCapsule", in: tabNamespace)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var profileTabButton: some View {
+        Button {
+            triggerSelection(.profile)
+        } label: {
+            profileIcon
+                .scaleEffect(selection == .profile ? 1.08 : 1.0)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .contentShape(Capsule(style: .continuous))
+                .foregroundColor(selection == .profile ? Color("TextColor") : Color("TextColor").opacity(0.42))
+                .background {
+                    if selection == .profile {
+                        Capsule(style: .continuous)
+                            .fill(Color("TextColor").opacity(0.08))
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .stroke(Color("TextColor").opacity(0.06), lineWidth: 0.5)
+                            )
+                            .matchedGeometryEffect(id: "activeTabCapsule", in: tabNamespace)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func triggerSelection(_ tab: ContentTabViewSelection) {
+        if selection != tab {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.prepare()
+            generator.impactOccurred()
+        }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+            selection = tab
+        }
     }
 
     @ViewBuilder
@@ -179,8 +245,12 @@ struct CustomTabBar: View {
         switch userViewModel.profileLoadingState {
         case .loading:
             ZStack {
-                Circle().fill(Color("BubbleColor")).frame(width: profileSize, height: profileSize)
-                ProgressView().scaleEffect(0.6).tint(Color("ReverseTextColor"))
+                Circle()
+                    .fill(Color("BubbleColor"))
+                    .frame(width: profileSize, height: profileSize)
+                ProgressView()
+                    .scaleEffect(0.5)
+                    .tint(Color("ReverseTextColor"))
             }
         case .complete:
             if let image = userViewModel.profileImage?.createTabItemLabelFromImage(selection == .profile) {
@@ -188,6 +258,10 @@ struct CustomTabBar: View {
                     .resizable()
                     .frame(width: profileSize, height: profileSize)
                     .clipShape(Circle())
+                    .overlay(
+                        Circle()
+                            .stroke(Color("TextColor").opacity(selection == .profile ? 0.7 : 0.2), lineWidth: 0.8)
+                    )
             } else {
                 defaultProfileIcon
             }
@@ -198,38 +272,11 @@ struct CustomTabBar: View {
 
     private var defaultProfileIcon: some View {
         Circle()
-            .fill(Color("BubbleColor").opacity(selection == .profile ? 1.0 : 0.4))
+            .fill(Color("BubbleColor").opacity(selection == .profile ? 1.0 : 0.45))
             .frame(width: profileSize, height: profileSize)
-    }
-}
-
-struct TabButton: View {
-    let title: String
-    let imageName: String
-    let tab: ContentTabViewSelection
-    @Binding var selection: ContentTabViewSelection
-    let size: CGFloat
-
-    var body: some View {
-        Button(action: {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                selection = tab
-            }
-        }) {
-            VStack(spacing: 6) {
-                Image(imageName)
-                    .resizable()
-                    .renderingMode(.template)
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: size, height: size)
-                
-                Text(title)
-                    .font(.custom("OpenSans-SemiBold", size: 11))
-            }
-            .frame(maxWidth: .infinity)
-            .foregroundColor(selection == tab ? Color("TextColor") : Color("TextColor").opacity(0.4))
-        }
-        .buttonStyle(.plain)
+            .overlay(
+                Circle()
+                    .stroke(Color("TextColor").opacity(selection == .profile ? 0.6 : 0.15), lineWidth: 0.8)
+            )
     }
 }

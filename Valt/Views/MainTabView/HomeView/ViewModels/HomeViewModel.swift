@@ -11,15 +11,20 @@ final class HomeViewModel: ObservableObject {
     @Published var isEditing = false
     @Published var isFavorited = false
     @Published var prompt: String? = nil
+    @Published var draftTitle = ""
     @Published var draftText = ""
     @Published var animateItems: Bool = false
     @Published var isPrompted = false
+    
+    var hasDraftContent: Bool {
+        !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        !draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     
     private let userViewModel: UserViewModel
     private let repository: DraftRepositoryProtocol
     private let userRepository: UserRepositoryProtocol
     private let openAIService: OpenAIServiceProtocol
-    private var searchTask: Task<Void, Never>?
 
     init(
         userViewModel: UserViewModel,
@@ -97,10 +102,6 @@ final class HomeViewModel: ObservableObject {
                     throw NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "Failed to convert string to data"])
                 }
 
-                struct PromptResponse: Decodable {
-                    let prompts: [String]
-                }
-
                 let response = try JSONDecoder().decode(PromptResponse.self, from: jsonData)
                 
                 // Update UI state on the MainActor
@@ -137,13 +138,23 @@ final class HomeViewModel: ObservableObject {
     }
 
     private func saveDraftLogic(promptValue: String?, isPrompted: Bool) {
-        guard let userID = userRepository.currentUID,
-              !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard let userID = userRepository.currentUID else { return }
+        let trimmedTitle = draftTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedContent = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        guard !trimmedContent.isEmpty || !trimmedTitle.isEmpty else { return }
+        
+        let finalTitle: String
+        if !trimmedTitle.isEmpty {
+            finalTitle = trimmedTitle
+        } else {
+            finalTitle = trimmedContent.isEmpty ? "(Untitled)" : String(trimmedContent.prefix(20))
+        }
         
         let newDraft = Draft(
             id: UUID().uuidString,
             userID: userID,
-            title: String(draftText.prefix(20)),
+            title: finalTitle,
             content: draftText,
             timestamp: Date(),
             isFavorited: isFavorited,
@@ -151,10 +162,11 @@ final class HomeViewModel: ObservableObject {
             isArchived: false,
             isPublished: false,
             prompt: promptValue,
-            isPrompted: isPrompted,
+            isPrompted: isPrompted
         )
         
         Task {
+            self.draftTitle = ""
             self.draftText = ""
             await userViewModel.addDraft(newDraft)
             self.isFavorited = false

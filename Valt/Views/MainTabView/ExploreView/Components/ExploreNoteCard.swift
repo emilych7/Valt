@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExploreNoteCard: View {
+    @EnvironmentObject private var userViewModel: UserViewModel
     let note: ExploreNote
     let span: ExploreGridSpan
     let onSelect: (ExploreNote) -> Void
@@ -64,6 +65,17 @@ struct ExploreNoteCard: View {
                 onFavoriteToggle(note)
             } label: {
                 Label(note.isFavorited ? "Favorited" : "Save to Favorites", systemImage: note.isFavorited ? "star.fill" : "star")
+            }
+            
+            Button {
+                Task {
+                    _ = await userViewModel.toggleRepost(for: note)
+                }
+            } label: {
+                Label(
+                    userViewModel.isNoteReposted(originalID: note.id) ? "Remove Repost" : "Repost Note",
+                    systemImage: "arrow.2.squarepath"
+                )
             }
             
             ShareLink(item: "\(note.title)\n\n\(note.content)\n\n— \(note.authorUsername) on Valt") {

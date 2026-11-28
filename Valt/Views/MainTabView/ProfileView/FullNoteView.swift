@@ -1,5 +1,10 @@
 import SwiftUI
 
+private enum FullNoteField: Hashable {
+    case title
+    case content
+}
+
 struct FullNoteView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var userViewModel: UserViewModel
@@ -7,7 +12,7 @@ struct FullNoteView: View {
     @EnvironmentObject var tabManager: TabManager
     
     @StateObject private var viewModel: FullNoteViewModel
-    @FocusState private var isTextFieldFocused: Bool
+    @FocusState private var focusedField: FullNoteField?
     
     init(draft: Draft, userViewModel: UserViewModel) {
         _viewModel = StateObject(wrappedValue: FullNoteViewModel(userViewModel: userViewModel, draft: draft))
@@ -42,28 +47,44 @@ struct FullNoteView: View {
             .padding(.horizontal, 25)
             .padding(.vertical, 20)
             
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(viewModel.formattedDate)
                         .font(.custom("OpenSans-Regular", size: 14))
                         .foregroundColor(Color("TextColor").opacity(0.5))
                     
-                    if let promptText = viewModel.draft.prompt {
+                    if let repostedFrom = viewModel.draft.repostedFromUsername, !repostedFrom.isEmpty {
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.2.squarepath")
+                                .font(.system(size: 12, weight: .semibold))
+                            Text("Reposted from \(repostedFrom)")
+                                .font(.custom("OpenSans-SemiBold", size: 13))
+                        }
+                        .foregroundColor(Color("TextColor").opacity(0.7))
+                    }
+                    
+                    if let promptText = viewModel.draft.prompt, !promptText.isEmpty {
                         Text(promptText)
                             .font(.custom("OpenSans-SemiBold", size: 16))
                             .foregroundColor(Color("TextColor").opacity(0.8))
                     }
                 }
                 
+                TextField("Title", text: $viewModel.editedTitle)
+                    .font(.custom("OpenSans-Bold", size: 22))
+                    .foregroundColor(Color("TextColor"))
+                    .focused($focusedField, equals: .title)
+                    .submitLabel(.next)
+                    .onSubmit {
+                        focusedField = .content
+                    }
+                
                 TextEditor(text: $viewModel.editedContent)
                     .font(.custom("OpenSans-Regular", size: 16))
                     .foregroundColor(Color("TextColor"))
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)
-                    .focused($isTextFieldFocused)
-                    .onTapGesture {
-                        isTextFieldFocused = true
-                    }
+                    .focused($focusedField, equals: .content)
             }
             .padding(.horizontal, 25)
 
@@ -101,39 +122,45 @@ struct FullNoteView: View {
             
             Task {
                 switch option {
-                case .publish:
+                case .repost:
+                    await viewModel.updateStatus(field: "isReposted", value: true)
                     await viewModel.updateStatus(field: "isPublished", value: true)
-                    isTextFieldFocused = false
+                    viewModel.draft.isReposted = true
+                    viewModel.draft.isPublished = true
+                    focusedField = nil
                     dismiss()
-                    bannerManager.show("Published Draft!", backgroundColor: Color("ValtGreen"), icon: "Publish-Dark")
+                    bannerManager.show("Reposted Note!", backgroundColor: Color("ValtGreen"), icon: "checkmarkIcon")
                     
-                case .unpublish:
+                case .unrepost:
+                    await viewModel.updateStatus(field: "isReposted", value: false)
                     await viewModel.updateStatus(field: "isPublished", value: false)
-                    isTextFieldFocused = false
+                    viewModel.draft.isReposted = false
+                    viewModel.draft.isPublished = false
+                    focusedField = nil
                     dismiss()
-                    bannerManager.show("Draft Unpublished", backgroundColor: Color("RequestButtonColor"), icon: "Publish-Dark")
+                    bannerManager.show("Removed Repost", backgroundColor: Color("RequestButtonColor"), icon: "checkmarkIcon")
                     
                 case .hide:
                     await viewModel.updateStatus(field: "isHidden", value: true)
-                    isTextFieldFocused = false
+                    focusedField = nil
                     dismiss()
                     bannerManager.show("Draft Is Hidden.", backgroundColor: Color("RequestButtonColor"), icon: "Hide-Dark")
                 
                 case .unhide:
                     await viewModel.updateStatus(field: "isHidden", value: false)
-                    isTextFieldFocused = false
+                    focusedField = nil
                     dismiss()
                     bannerManager.show("Draft Is Unhidden.", backgroundColor: Color("RequestButtonColor"), icon: "Hide-Dark")
                 
                 case .archive:
                     await viewModel.archiveDraft()
-                    isTextFieldFocused = false
+                    focusedField = nil
                     dismiss()
                     bannerManager.show("Draft Archived", backgroundColor: Color("RequestButtonColor"), icon: "Publish-Dark")
                 
                 case .unarchive:
                     await viewModel.updateStatus(field: "isArchived", value: false)
-                    isTextFieldFocused = false
+                    focusedField = nil
                     dismiss()
                     bannerManager.show("Draft Unarchived", backgroundColor: Color("RequestButtonColor"), icon: "Publish-Dark")
                     
@@ -148,10 +175,13 @@ struct FullNoteView: View {
     @ToolbarContentBuilder
     private var keyboardToolbarItems: some ToolbarContent {
         ToolbarItemGroup(placement: .keyboard) {
-            Button("Clear") { viewModel.editedContent = "" }
-                .foregroundColor(.red)
+            Button("Clear") {
+                viewModel.editedTitle = ""
+                viewModel.editedContent = ""
+            }
+            .foregroundColor(.red)
             Spacer()
-            Button { isTextFieldFocused = false } label: {
+            Button { focusedField = nil } label: {
                 Image(systemName: "keyboard.chevron.compact.down")
                     .foregroundColor(Color("TextColor"))
             }
@@ -169,12 +199,12 @@ struct FullNoteView: View {
             Task {
                 await viewModel.updateDraft()
             }
-            isTextFieldFocused = false
+            focusedField = nil
             dismiss()
             bannerManager.show("Updated Draft!")
         } else if !viewModel.isDirty {
             bannerManager.show("Nothing to save...")
-            isTextFieldFocused = false
+            focusedField = nil
         }
     }
 }

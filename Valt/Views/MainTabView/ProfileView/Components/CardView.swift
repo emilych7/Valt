@@ -25,8 +25,8 @@ struct CardView: View {
                         if draft.isFavorited {
                             StatusIcon(name: "Favorite-Active", size: 10)
                         }
-                        if draft.isPublished {
-                            StatusIcon(name: "publishIcon", size: 10)
+                        if draft.isReposted || draft.isPublished {
+                            StatusIcon(name: "arrow.2.squarepath", isSystem: true, size: 10)
                         }
                         if draft.isHidden {
                             StatusIcon(name: "hideIcon", size: 10)
@@ -34,11 +34,21 @@ struct CardView: View {
                     }
                     .padding([.top, .trailing], 6)
                     
-                    Text(draft.content)
-                        .font(.custom("OpenSans-Regular", size: 6))
-                        .foregroundColor(Color("TextColor"))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .padding([.horizontal, .bottom], 6)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if !draft.title.isEmpty && draft.title != "(Untitled)" && !draft.content.hasPrefix(draft.title) {
+                            Text(draft.title)
+                                .font(.custom("OpenSans-Bold", size: 7))
+                                .foregroundColor(Color("TextColor"))
+                                .lineLimit(1)
+                        }
+                        
+                        Text(draft.content)
+                            .font(.custom("OpenSans-Regular", size: 6))
+                            .foregroundColor(Color("TextColor"))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding([.horizontal, .bottom], 6)
                 }
                 .padding(4)
             }
@@ -55,6 +65,17 @@ struct CardView: View {
                     showNote = true
                 } label: {
                     Label("Open Full Note", image: "editIcon")
+                }
+                
+                Button {
+                    Task {
+                        await userViewModel.toggleRepost(draft: draft)
+                    }
+                } label: {
+                    Label(
+                        (draft.isReposted || draft.isPublished) ? "Remove Repost" : "Repost Note",
+                        systemImage: "arrow.2.squarepath"
+                    )
                 }
                 
                 Button(role: .destructive) {
@@ -82,11 +103,19 @@ struct CardView: View {
 
 struct StatusIcon: View {
     let name: String
+    var isSystem: Bool = false
     let size: CGFloat
     var body: some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
+        if isSystem {
+            Image(systemName: name)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundColor(Color("TextColor"))
+                .frame(width: size, height: size)
+        } else {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        }
     }
 }

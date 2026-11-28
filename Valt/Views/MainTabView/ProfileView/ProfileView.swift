@@ -79,8 +79,8 @@ struct ProfileView: View {
                         ProfileGridContainer(rootTabSelection: $mainTabSelection, selectedDraft: $selectedDraft, showNote: $showNote, activeTab: $selectedTab, tab: .favorited, namespace: profileNamespace)
                             .tag(ProfileTab.favorited)
                         
-                        ProfileGridContainer(rootTabSelection: $mainTabSelection, selectedDraft: $selectedDraft, showNote: $showNote, activeTab: $selectedTab, tab: .published, namespace: profileNamespace)
-                            .tag(ProfileTab.published)
+                        ProfileGridContainer(rootTabSelection: $mainTabSelection, selectedDraft: $selectedDraft, showNote: $showNote, activeTab: $selectedTab, tab: .reposted, namespace: profileNamespace)
+                            .tag(ProfileTab.reposted)
                         
                         Group {
                             if userViewModel.isUnlocked {

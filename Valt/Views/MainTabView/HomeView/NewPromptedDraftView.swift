@@ -1,12 +1,17 @@
 import SwiftUI
 
+private enum PromptedDraftField: Hashable {
+    case title
+    case content
+}
+
 struct NewPromptedDraftView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var userViewModel: UserViewModel
     @EnvironmentObject private var bannerManager: BannerManager
     @EnvironmentObject private var viewModel: HomeViewModel
     @EnvironmentObject var tabManager: TabManager
-    @FocusState private var isTextFieldFocused: Bool
+    @FocusState private var focusedField: PromptedDraftField?
     
     let selectedPrompt: String
     
@@ -16,6 +21,7 @@ struct NewPromptedDraftView: View {
                 HomeActionButton(icon: "exitIcon", backgroundColor: "ValtRed") {
                     viewModel.isPromptSelected = false
                     dismiss()
+                    viewModel.draftTitle = ""
                     viewModel.draftText = ""
                 }
                 
@@ -24,33 +30,48 @@ struct NewPromptedDraftView: View {
                 HomeActionButton(icon: viewModel.isFavorited ? "Favorite-Active" : "Favorite-Inactive") {
                     withAnimation { viewModel.isFavorited.toggle() }
                 }
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
                 
                 HomeActionButton(icon: "saveIcon") {
                     saveAndDismiss()
                 }
                 .transition(.scale.combined(with: .opacity))
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
             }
             .padding(.horizontal, 25)
             .padding(.vertical, 20)
             
-            // Note Editor
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(selectedPrompt)
-                        .font(.custom("OpenSans-SemiBold", size: 16))
-                        .foregroundColor(Color("TextColor").opacity(0.8))
-                        .multilineTextAlignment(.leading)
-                }
-                TextEditor(text: $viewModel.draftText)
-                    .font(.custom("OpenSans-Regular", size: 16))
+            VStack(alignment: .leading, spacing: 14) {
+                Text(selectedPrompt)
+                    .font(.custom("OpenSans-SemiBold", size: 16))
+                    .foregroundColor(Color("TextColor").opacity(0.8))
+                    .multilineTextAlignment(.leading)
+                
+                TextField("Title", text: $viewModel.draftTitle)
+                    .font(.custom("OpenSans-Bold", size: 22))
                     .foregroundColor(Color("TextColor"))
-                    .scrollContentBackground(.hidden)
-                    .focused($isTextFieldFocused)
-                    .onTapGesture {
-                        isTextFieldFocused = true
+                    .focused($focusedField, equals: .title)
+                    .submitLabel(.next)
+                    .onSubmit {
+                        focusedField = .content
                     }
+                
+                ZStack(alignment: .topLeading) {
+                    if viewModel.draftText.isEmpty {
+                        Text("Start here")
+                            .font(.custom("OpenSans-Regular", size: 16))
+                            .foregroundColor(Color("TextColor").opacity(0.5))
+                            .padding(.top, 8)
+                            .padding(.leading, 5)
+                            .allowsHitTesting(false)
+                    }
+                    
+                    TextEditor(text: $viewModel.draftText)
+                        .font(.custom("OpenSans-Regular", size: 16))
+                        .foregroundColor(Color("TextColor"))
+                        .scrollContentBackground(.hidden)
+                        .focused($focusedField, equals: .content)
+                }
             }
             .padding(.horizontal, 25)
             
@@ -59,25 +80,27 @@ struct NewPromptedDraftView: View {
         .background(Color("AppBackgroundColor").ignoresSafeArea())
         .onAppear {
             tabManager.setTabBarHidden(true)
-            isTextFieldFocused = true
+            focusedField = .title
         }
         .onDisappear {
             tabManager.setTabBarHidden(false)
             viewModel.isPromptSelected = false
+            focusedField = nil
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Button("Clear") {
+                    viewModel.draftTitle = ""
                     viewModel.draftText = ""
                 }
                 .font(.custom("OpenSans-Regular", size: 16))
                 .foregroundColor(.red)
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
                 
                 Spacer()
                 
                 Button {
-                    isTextFieldFocused = false
+                    focusedField = nil
                 } label: {
                     Image(systemName: "keyboard.chevron.compact.down")
                         .foregroundColor(Color("TextColor"))
@@ -90,22 +113,22 @@ struct NewPromptedDraftView: View {
                 }
                 .font(.custom("OpenSans-Regular", size: 16))
                 .foregroundColor(Color("TextColor"))
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
             }
         }
     }
     
     func saveAndDismiss() {
-        if !viewModel.draftText.isEmpty {
+        if viewModel.hasDraftContent {
             viewModel.prompt = selectedPrompt
             viewModel.savePromptedDraftToFirebase()
-            isTextFieldFocused = false
+            focusedField = nil
             viewModel.isPromptSelected = false
             dismiss()
             bannerManager.show("Saved Draft!")
-        } else if !viewModel.draftText.isEmpty {
+        } else {
             bannerManager.show("Nothing to save...")
-            isTextFieldFocused = false
+            focusedField = nil
         }
     }
 }

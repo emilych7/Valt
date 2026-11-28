@@ -1,12 +1,17 @@
 import SwiftUI
 
+private enum NewDraftField: Hashable {
+    case title
+    case content
+}
+
 struct NewDraftView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var userViewModel: UserViewModel
     @EnvironmentObject private var bannerManager: BannerManager
     @StateObject private var viewModel: HomeViewModel
     @EnvironmentObject var tabManager: TabManager
-    @FocusState private var isTextFieldFocused: Bool
+    @FocusState private var focusedField: NewDraftField?
     var isActive: Bool = false
     
     init(userViewModel: UserViewModel, isActive: Bool = false) {
@@ -22,32 +27,43 @@ struct NewDraftView: View {
                 HomeActionButton(icon: viewModel.isFavorited ? "Favorite-Active" : "Favorite-Inactive") {
                     withAnimation { viewModel.isFavorited.toggle() }
                 }
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
                 
                 HomeActionButton(icon: "saveIcon") {
                     saveAndDismiss()
                 }
                 .transition(.scale.combined(with: .opacity))
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
             }
             .padding(.horizontal, 25)
             .padding(.vertical, 20)
             
-            ZStack(alignment: .topLeading) {
-                if viewModel.draftText.isEmpty {
-                    Text("Start here")
-                        .font(.custom("OpenSans-Regular", size: 16))
-                        .foregroundColor(Color("TextColor").opacity(0.5))
-                        .padding(.top, 8)
-                        .padding(.leading, 5)
-                        .allowsHitTesting(false)
-                }
-                
-                TextEditor(text: $viewModel.draftText)
-                    .font(.custom("OpenSans-Regular", size: 16))
+            VStack(alignment: .leading, spacing: 14) {
+                TextField("Title", text: $viewModel.draftTitle)
+                    .font(.custom("OpenSans-Bold", size: 22))
                     .foregroundColor(Color("TextColor"))
-                    .scrollContentBackground(.hidden)
-                    .focused($isTextFieldFocused)
+                    .focused($focusedField, equals: .title)
+                    .submitLabel(.next)
+                    .onSubmit {
+                        focusedField = .content
+                    }
+                
+                ZStack(alignment: .topLeading) {
+                    if viewModel.draftText.isEmpty {
+                        Text("Start here")
+                            .font(.custom("OpenSans-Regular", size: 16))
+                            .foregroundColor(Color("TextColor").opacity(0.5))
+                            .padding(.top, 8)
+                            .padding(.leading, 5)
+                            .allowsHitTesting(false)
+                    }
+                    
+                    TextEditor(text: $viewModel.draftText)
+                        .font(.custom("OpenSans-Regular", size: 16))
+                        .foregroundColor(Color("TextColor"))
+                        .scrollContentBackground(.hidden)
+                        .focused($focusedField, equals: .content)
+                }
             }
             .padding(.horizontal, 25)
             
@@ -55,36 +71,37 @@ struct NewDraftView: View {
         }
         .background(Color("AppBackgroundColor").ignoresSafeArea())
         .onAppear {
-            isTextFieldFocused = false
+            focusedField = nil
         }
         .onChange(of: isActive) { _, newValue in
-            isTextFieldFocused = false
+            focusedField = nil
             if !newValue {
                 tabManager.setTabBarHidden(false)
             }
         }
-        .onChange(of: isTextFieldFocused) { oldValue, newValue in
+        .onChange(of: focusedField) { _, newValue in
             withAnimation(.easeInOut(duration: 0.2)) {
-                tabManager.setTabBarHidden(newValue)
+                tabManager.setTabBarHidden(newValue != nil)
             }
         }
         .onDisappear {
             tabManager.setTabBarHidden(false)
-            isTextFieldFocused = false
+            focusedField = nil
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Button("Clear") {
+                    viewModel.draftTitle = ""
                     viewModel.draftText = ""
                 }
                 .font(.custom("OpenSans-Regular", size: 16))
                 .foregroundColor(.red)
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
                 
                 Spacer()
                 
                 Button {
-                    isTextFieldFocused = false
+                    focusedField = nil
                 } label: {
                     Image(systemName: "keyboard.chevron.compact.down")
                         .foregroundColor(Color("TextColor"))
@@ -99,20 +116,20 @@ struct NewDraftView: View {
                 }
                 .font(.custom("OpenSans-Regular", size: 16))
                 .foregroundColor(Color("TextColor"))
-                .disabled(viewModel.draftText.isEmpty)
+                .disabled(!viewModel.hasDraftContent)
             }
         }
     }
     
     private func saveAndDismiss() {
-        if !viewModel.draftText.isEmpty {
+        if viewModel.hasDraftContent {
             viewModel.saveDraftToFirebase()
-            isTextFieldFocused = false
+            focusedField = nil
             dismiss()
             bannerManager.show("Saved Draft!")
-        } else if !viewModel.draftText.isEmpty {
+        } else {
             bannerManager.show("Nothing to save...")
-            isTextFieldFocused = false
+            focusedField = nil
         }
     }
 }

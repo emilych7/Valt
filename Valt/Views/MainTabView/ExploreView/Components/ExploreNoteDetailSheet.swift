@@ -3,6 +3,7 @@ import SwiftUI
 struct ExploreNoteDetailSheet: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var bannerManager: BannerManager
+    @EnvironmentObject private var userViewModel: UserViewModel
     let note: ExploreNote
     let onAuthorTap: (OtherUser) -> Void
     let onFavoriteToggle: (ExploreNote) -> Void
@@ -145,6 +146,33 @@ struct ExploreNoteDetailSheet: View {
                                     .foregroundColor(note.isFavorited ? .yellow : Color("TextColor"))
                                 
                                 Text("\(note.favoritesCount)")
+                                    .font(.custom("OpenSans-SemiBold", size: 14))
+                                    .foregroundColor(Color("TextColor"))
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .background(Capsule().fill(Color("BubbleColor").opacity(0.7)))
+                        }
+                        .buttonStyle(.plain)
+                        
+                        Button {
+                            Task {
+                                let isNowReposted = await userViewModel.toggleRepost(for: note)
+                                let generator = UINotificationFeedbackGenerator()
+                                generator.notificationOccurred(.success)
+                                bannerManager.show(
+                                    isNowReposted ? "Note reposted to your profile" : "Repost removed",
+                                    backgroundColor: isNowReposted ? Color("ValtGreen") : Color("RequestButtonColor"),
+                                    icon: isNowReposted ? "checkmarkIcon" : "trashIcon"
+                                )
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.2.squarepath")
+                                    .font(.system(size: 15))
+                                    .foregroundColor(userViewModel.isNoteReposted(originalID: note.id) ? Color("ValtGreen") : Color("TextColor"))
+                                
+                                Text(userViewModel.isNoteReposted(originalID: note.id) ? "Reposted" : "Repost")
                                     .font(.custom("OpenSans-SemiBold", size: 14))
                                     .foregroundColor(Color("TextColor"))
                             }

@@ -47,7 +47,7 @@ struct ProfileGridContainer: View {
         switch tab {
             case .all: return allSorted.filter { !$0.isHidden && !$0.isArchived }
             case .favorited: return allSorted.filter { $0.isFavorited && !$0.isHidden && !$0.isArchived }
-            case .published: return allSorted.filter { $0.isPublished && !$0.isHidden && !$0.isArchived }
+            case .reposted: return allSorted.filter { ($0.isReposted || $0.isPublished) && !$0.isHidden && !$0.isArchived }
             case .hidden: return allSorted.filter { $0.isHidden && !$0.isArchived }
         }
     }
@@ -70,7 +70,7 @@ struct ProfileGridContainer: View {
         switch tab {
         case .all: return "Nothing to see here..."
         case .favorited: return "No favorited drafts yet."
-        case .published: return "No published drafts yet."
+        case .reposted: return "No reposted notes yet."
         case .hidden: return "No hidden drafts yet."
         }
     }

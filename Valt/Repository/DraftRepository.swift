@@ -92,7 +92,10 @@ final class DraftRepository: DraftRepositoryProtocol {
                 isArchived: data["isArchived"] as? Bool ?? false,
                 isPublished: data["isPublished"] as? Bool ?? false,
                 prompt: data["prompt"] as? String ?? "",
-                isPrompted: data["isPrompted"] as? Bool ?? false
+                isPrompted: data["isPrompted"] as? Bool ?? false,
+                isReposted: data["isReposted"] as? Bool ?? (data["isPublished"] as? Bool ?? false),
+                repostedFromUsername: data["repostedFromUsername"] as? String,
+                originalNoteID: data["originalNoteID"] as? String
             )
         }
     }
@@ -115,7 +118,10 @@ final class DraftRepository: DraftRepositoryProtocol {
                 isArchived: data["isArchived"] as? Bool ?? false,
                 isPublished: data["isPublished"] as? Bool ?? false,
                 prompt: data["prompt"] as? String ?? "",
-                isPrompted: data["isPrompted"] as? Bool ?? false
+                isPrompted: data["isPrompted"] as? Bool ?? false,
+                isReposted: data["isReposted"] as? Bool ?? (data["isPublished"] as? Bool ?? false),
+                repostedFromUsername: data["repostedFromUsername"] as? String,
+                originalNoteID: data["originalNoteID"] as? String
             )
         }
     }
@@ -152,6 +158,9 @@ final class DraftRepository: DraftRepositoryProtocol {
             "isHidden": draft.isHidden,
             "isArchived": draft.isArchived,
             "isPublished": draft.isPublished,
+            "isReposted": draft.isReposted,
+            "repostedFromUsername": draft.repostedFromUsername ?? "",
+            "originalNoteID": draft.originalNoteID ?? "",
             "prompt": draft.prompt ?? "",
             "isPrompted": draft.isPrompted
         ]

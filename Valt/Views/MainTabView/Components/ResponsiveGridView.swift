@@ -14,7 +14,8 @@ struct ResponsiveGridView<Content: View, T: Identifiable>: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 10)
+            .padding(.top, 10)
+            .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
     }

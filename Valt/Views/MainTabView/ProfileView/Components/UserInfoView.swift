@@ -31,10 +31,10 @@ struct UserInfoView: View {
                         
                         
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("\(userViewModel.publishedDraftCount)")
+                            Text("\(userViewModel.repostedDraftCount)")
                                 .font(.custom("OpenSans-SemiBold", size: 15))
                             
-                            Text("published")
+                            Text("reposts")
                                 .font(.custom("OpenSans-Regular", size: 13))
                         }
                         .font(.custom("OpenSans-Regular", size: 15))

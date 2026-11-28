@@ -15,8 +15,8 @@ struct FullNotePreview: View {
                 if draft.isFavorited {
                     StatusIcon(name: "Favorite-Active", size: 20)
                 }
-                if draft.isPublished {
-                    StatusIcon(name: "publishIcon", size: 20)
+                if draft.isReposted || draft.isPublished {
+                    StatusIcon(name: "arrow.2.squarepath", isSystem: true, size: 20)
                 }
                 if draft.isHidden {
                     StatusIcon(name: "hideIcon", size: 20)
@@ -31,10 +31,26 @@ struct FullNotePreview: View {
                 Spacer()
             }
             
+            if let repostedFrom = draft.repostedFromUsername, !repostedFrom.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.2.squarepath")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Reposted from \(repostedFrom)")
+                        .font(.custom("OpenSans-SemiBold", size: 12))
+                }
+                .foregroundColor(Color("TextColor").opacity(0.6))
+            }
+            
             if let promptText = draft.prompt {
                 Text(promptText)
                     .font(.custom("OpenSans-SemiBold", size: 15))
                     .foregroundColor(Color("TextColor").opacity(0.7))
+            }
+            
+            if !draft.title.isEmpty && draft.title != "(Untitled)" && !draft.content.hasPrefix(draft.title) {
+                Text(draft.title)
+                    .font(.custom("OpenSans-Bold", size: 18))
+                    .foregroundColor(Color("TextColor"))
             }
             
             Text(draft.content)

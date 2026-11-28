@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OtherUserCardView: View {
     @EnvironmentObject private var viewModel: ExploreViewModel
+    @EnvironmentObject private var userViewModel: UserViewModel
     let draft: Draft
     var onTap: (() -> Void)? = nil
 
@@ -15,11 +16,21 @@ struct OtherUserCardView: View {
                         .fill(Color("CardColor"))
                     
                     VStack(spacing: 0) {
-                        Text(draft.content)
-                            .font(.custom("OpenSans-Regular", size: 8))
-                            .foregroundColor(Color("TextColor"))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            .padding([.horizontal, .bottom], 6)
+                        VStack(alignment: .leading, spacing: 2) {
+                            if !draft.title.isEmpty && draft.title != "(Untitled)" && !draft.content.hasPrefix(draft.title) {
+                                Text(draft.title)
+                                    .font(.custom("OpenSans-Bold", size: 9))
+                                    .foregroundColor(Color("TextColor"))
+                                    .lineLimit(1)
+                            }
+                            
+                            Text(draft.content)
+                                .font(.custom("OpenSans-Regular", size: 8))
+                                .foregroundColor(Color("TextColor"))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding([.horizontal, .bottom], 6)
                     }
                     .padding(4)
                 }
@@ -43,6 +54,17 @@ struct OtherUserCardView: View {
                 onTap?()
             } label: {
                 Label("Read Note", systemImage: "doc.text")
+            }
+            
+            Button {
+                Task {
+                    await userViewModel.toggleRepost(draft: draft, authorUsername: viewModel.selectedUser?.username)
+                }
+            } label: {
+                Label(
+                    userViewModel.isNoteReposted(originalID: draft.id) ? "Remove Repost" : "Repost Note",
+                    systemImage: "arrow.2.squarepath"
+                )
             }
             
             Button {

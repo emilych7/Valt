@@ -2,6 +2,8 @@ import SwiftUI
 
 struct OtherUserView: View {
     @EnvironmentObject private var viewModel: ExploreViewModel
+    @EnvironmentObject private var userViewModel: UserViewModel
+    @EnvironmentObject private var bannerManager: BannerManager
     @State private var isBookmarked = false
     @State private var selectedDraft: Draft? = nil
     
@@ -64,6 +66,8 @@ struct OtherUserView: View {
                 onAuthorTap: { _ in },
                 onFavoriteToggle: { _ in }
             )
+            .environmentObject(userViewModel)
+            .environmentObject(bannerManager)
         }
     }
     

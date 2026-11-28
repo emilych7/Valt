@@ -55,7 +55,7 @@ struct ContentView: View {
         .preferredColorScheme(settingsViewModel.colorScheme)
         .animation(.easeInOut(duration: 0.35), value: isAppLoading)
         .animation(.easeInOut, value: authViewModel.isAuthenticated)
-        .background(Color("AppBackgroundColor"))
+        .background(Color("AppBackgroundColor").ignoresSafeArea())
         .environmentObject(tabManager)
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {

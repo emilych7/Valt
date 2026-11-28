@@ -2,11 +2,9 @@ import SwiftUI
 
 struct InstagramExploreGrid: View {
     let notes: [ExploreNote]
-    let promptSuggestions: [String]
     let onSelectNote: (ExploreNote) -> Void
     let onAuthorTap: (OtherUser) -> Void
     let onFavoriteToggle: (ExploreNote) -> Void
-    let onSelectPrompt: (String) -> Void
     let onRefresh: () async -> Void
     
     var body: some View {
@@ -18,7 +16,7 @@ struct InstagramExploreGrid: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 10)
-            .padding(.bottom, 24)
+            .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.always, axes: .vertical)
@@ -39,10 +37,10 @@ struct InstagramExploreGrid: View {
             let cluster = clusters[index]
             
             switch cluster {
-            case .noteLeft(let note, let suggestions):
+            case .noteLeft(let tall, let compactTop, let compactBottom):
                 HStack(alignment: .top, spacing: 12) {
                     ExploreNoteCard(
-                        note: note,
+                        note: tall,
                         span: .tall,
                         onSelect: onSelectNote,
                         onAuthorTap: onAuthorTap,
@@ -50,38 +48,46 @@ struct InstagramExploreGrid: View {
                     )
                     
                     VStack(spacing: 12) {
-                        ForEach(suggestions.indices, id: \.self) { sIdx in
-                            let prompt = suggestions[sIdx]
-                            ExplorePromptSuggestionCard(
-                                prompt: prompt,
-                                style: .compact,
-                                onTap: {
-                                    onSelectPrompt(prompt)
-                                }
-                            )
-                        }
+                        ExploreNoteCard(
+                            note: compactTop,
+                            span: .compact,
+                            onSelect: onSelectNote,
+                            onAuthorTap: onAuthorTap,
+                            onFavoriteToggle: onFavoriteToggle
+                        )
+                        ExploreNoteCard(
+                            note: compactBottom,
+                            span: .compact,
+                            onSelect: onSelectNote,
+                            onAuthorTap: onAuthorTap,
+                            onFavoriteToggle: onFavoriteToggle
+                        )
                     }
                     .frame(maxWidth: .infinity)
                 }
                 
-            case .noteRight(let note, let suggestions):
+            case .noteRight(let compactTop, let compactBottom, let tall):
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 12) {
-                        ForEach(suggestions.indices, id: \.self) { sIdx in
-                            let prompt = suggestions[sIdx]
-                            ExplorePromptSuggestionCard(
-                                prompt: prompt,
-                                style: .compact,
-                                onTap: {
-                                    onSelectPrompt(prompt)
-                                }
-                            )
-                        }
+                        ExploreNoteCard(
+                            note: compactTop,
+                            span: .compact,
+                            onSelect: onSelectNote,
+                            onAuthorTap: onAuthorTap,
+                            onFavoriteToggle: onFavoriteToggle
+                        )
+                        ExploreNoteCard(
+                            note: compactBottom,
+                            span: .compact,
+                            onSelect: onSelectNote,
+                            onAuthorTap: onAuthorTap,
+                            onFavoriteToggle: onFavoriteToggle
+                        )
                     }
                     .frame(maxWidth: .infinity)
                     
                     ExploreNoteCard(
-                        note: note,
+                        note: tall,
                         span: .tall,
                         onSelect: onSelectNote,
                         onAuthorTap: onAuthorTap,
@@ -97,48 +103,92 @@ struct InstagramExploreGrid: View {
                     onAuthorTap: onAuthorTap,
                     onFavoriteToggle: onFavoriteToggle
                 )
+                
+            case .pair(let first, let second):
+                HStack(alignment: .top, spacing: 12) {
+                    ExploreNoteCard(
+                        note: first,
+                        span: .standard,
+                        onSelect: onSelectNote,
+                        onAuthorTap: onAuthorTap,
+                        onFavoriteToggle: onFavoriteToggle
+                    )
+                    ExploreNoteCard(
+                        note: second,
+                        span: .standard,
+                        onSelect: onSelectNote,
+                        onAuthorTap: onAuthorTap,
+                        onFavoriteToggle: onFavoriteToggle
+                    )
+                }
+                
+            case .single(let note):
+                ExploreNoteCard(
+                    note: note,
+                    span: .spotlight,
+                    onSelect: onSelectNote,
+                    onAuthorTap: onAuthorTap,
+                    onFavoriteToggle: onFavoriteToggle
+                )
             }
         }
     }
     
-    private func suggestionsForPair(at pairIndex: Int) -> [String] {
-        guard !promptSuggestions.isEmpty else { return [] }
-        let startIndex = pairIndex * 2
-        var items: [String] = []
-        for offset in 0..<2 {
-            let promptIndex = (startIndex + offset) % promptSuggestions.count
-            items.append(promptSuggestions[promptIndex])
-        }
-        return items
-    }
-    
     private enum ExploreCluster {
-        case noteLeft(note: ExploreNote, suggestions: [String])
-        case noteRight(note: ExploreNote, suggestions: [String])
+        case noteLeft(tall: ExploreNote, compactTop: ExploreNote, compactBottom: ExploreNote)
+        case noteRight(compactTop: ExploreNote, compactBottom: ExploreNote, tall: ExploreNote)
         case spotlight(note: ExploreNote)
+        case pair(first: ExploreNote, second: ExploreNote)
+        case single(note: ExploreNote)
     }
     
     private func buildClusters(from items: [ExploreNote]) -> [ExploreCluster] {
         var clusters: [ExploreCluster] = []
-        var promptPairIndex = 0
+        var index = 0
+        var pattern = 0
         
-        for (index, note) in items.enumerated() {
-            switch index % 3 {
+        while index < items.count {
+            let remaining = items.count - index
+            
+            switch pattern % 4 {
             case 0:
-                let pair = suggestionsForPair(at: promptPairIndex)
-                promptPairIndex += 1
-                clusters.append(.noteLeft(note: note, suggestions: pair))
+                if remaining >= 3 {
+                    clusters.append(.noteLeft(tall: items[index], compactTop: items[index + 1], compactBottom: items[index + 2]))
+                    index += 3
+                } else if remaining == 2 {
+                    clusters.append(.pair(first: items[index], second: items[index + 1]))
+                    index += 2
+                } else {
+                    clusters.append(.single(note: items[index]))
+                    index += 1
+                }
             case 1:
-                let pair = suggestionsForPair(at: promptPairIndex)
-                promptPairIndex += 1
-                clusters.append(.noteRight(note: note, suggestions: pair))
+                clusters.append(.spotlight(note: items[index]))
+                index += 1
             case 2:
-                clusters.append(.spotlight(note: note))
+                if remaining >= 3 {
+                    clusters.append(.noteRight(compactTop: items[index], compactBottom: items[index + 1], tall: items[index + 2]))
+                    index += 3
+                } else if remaining == 2 {
+                    clusters.append(.pair(first: items[index], second: items[index + 1]))
+                    index += 2
+                } else {
+                    clusters.append(.single(note: items[index]))
+                    index += 1
+                }
+            case 3:
+                if remaining >= 2 {
+                    clusters.append(.pair(first: items[index], second: items[index + 1]))
+                    index += 2
+                } else {
+                    clusters.append(.single(note: items[index]))
+                    index += 1
+                }
             default:
-                let pair = suggestionsForPair(at: promptPairIndex)
-                promptPairIndex += 1
-                clusters.append(.noteLeft(note: note, suggestions: pair))
+                clusters.append(.single(note: items[index]))
+                index += 1
             }
+            pattern += 1
         }
         
         return clusters

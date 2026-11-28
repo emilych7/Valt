@@ -7,6 +7,7 @@ class FullNoteViewModel: ObservableObject {
     var draft: Draft
     
     // UI State
+    @Published var editedTitle: String
     @Published var editedContent: String
     @Published var localIsFavorited: Bool
     @Published var showMoreOptions = false
@@ -14,7 +15,7 @@ class FullNoteViewModel: ObservableObject {
     @Published var selectedMoreOption: MoreOption? = nil
     
     var isDirty: Bool {
-        editedContent != draft.content
+        editedTitle != (draft.title == "(Untitled)" ? "" : draft.title) || editedContent != draft.content
     }
     
     var formattedDate: String {
@@ -25,9 +26,9 @@ class FullNoteViewModel: ObservableObject {
     
     var filteredOptions: [MoreOption] {
         MoreOption.allCases.filter { option in
-            // Publish/Unpublish
-            if option == .publish && draft.isPublished { return false }
-            if option == .unpublish && !draft.isPublished { return false }
+            let isNoteReposted = draft.isReposted || draft.isPublished
+            if option == .repost && isNoteReposted { return false }
+            if option == .unrepost && !isNoteReposted { return false }
             
             // Archive/Unarchive
             if option == .archive && draft.isArchived { return false }
@@ -44,6 +45,7 @@ class FullNoteViewModel: ObservableObject {
     init(userViewModel: UserViewModel, draft: Draft) {
         self.userViewModel = userViewModel
         self.draft = draft
+        self.editedTitle = draft.title == "(Untitled)" ? "" : draft.title
         self.editedContent = draft.content
         self.localIsFavorited = draft.isFavorited
     }
@@ -59,24 +61,41 @@ class FullNoteViewModel: ObservableObject {
     func updateDraft() async {
         guard isDirty else { return }
         
+        let trimmedTitle = editedTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalTitle: String
+        if !trimmedTitle.isEmpty {
+            finalTitle = trimmedTitle
+        } else {
+            let trimmedContent = editedContent.trimmingCharacters(in: .whitespacesAndNewlines)
+            finalTitle = trimmedContent.isEmpty ? "(Untitled)" : String(trimmedContent.prefix(20))
+        }
+        
         await userViewModel.updateDraft(
             draftID: draft.id,
-            updatedFields: ["content": editedContent, "timestamp": Date()]
+            updatedFields: [
+                "title": finalTitle,
+                "content": editedContent,
+                "timestamp": Date()
+            ]
         )
+        self.draft.title = finalTitle
         self.draft.content = editedContent
+        self.editedTitle = finalTitle == "(Untitled)" ? "" : finalTitle
     }
     
     func archiveDraft() async {
         let updates: [String: Any] = [
             "isArchived": true,
             "isPublished": false,
+            "isReposted": false,
             "isHidden": false
         ]
-        print("Archiving draft, and setting isPublished and isHidden to false...")
+        print("Archiving draft, and setting isPublished, isReposted and isHidden to false...")
         await userViewModel.updateDraft(draftID: draft.id, updatedFields: updates)
         
         self.draft.isArchived = true
         self.draft.isPublished = false
+        self.draft.isReposted = false
         self.draft.isHidden = false
         
         objectWillChange.send()

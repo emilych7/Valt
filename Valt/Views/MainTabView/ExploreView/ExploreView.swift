@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct ExploreView: View {
-    @ObservedObject var homeViewModel: HomeViewModel
     @EnvironmentObject private var tabManager: TabManager
     @EnvironmentObject private var bannerManager: BannerManager
     @EnvironmentObject private var userViewModel: UserViewModel
     
     @StateObject private var viewModel = ExploreViewModel()
     @FocusState private var isSearchFocused: Bool
-    @State private var selectedPromptForDraft: String? = nil
+    
+    init(homeViewModel: HomeViewModel? = nil) {}
     
     var body: some View {
         NavigationStack {
@@ -46,7 +46,6 @@ struct ExploreView: View {
                     } else {
                         InstagramExploreGrid(
                             notes: viewModel.filteredExploreNotes,
-                            promptSuggestions: viewModel.activePromptSuggestions,
                             onSelectNote: { note in
                                 viewModel.selectedExploreNote = note
                             },
@@ -55,9 +54,6 @@ struct ExploreView: View {
                             },
                             onFavoriteToggle: { note in
                                 viewModel.toggleFavorite(for: note)
-                            },
-                            onSelectPrompt: { prompt in
-                                selectedPromptForDraft = prompt
                             },
                             onRefresh: {
                                 await viewModel.refreshExploreNotes()
@@ -75,29 +71,11 @@ struct ExploreView: View {
                 UIScrollView.appearance().bounces = true
                 UIScrollView.appearance().alwaysBounceVertical = true
                 viewModel.setup(tabManager)
-                viewModel.integrateAIPrompts(homeViewModel.generatedPrompts)
-            }
-            .onChange(of: homeViewModel.generatedPrompts) { newPrompts in
-                viewModel.integrateAIPrompts(newPrompts)
             }
             .navigationDestination(item: $viewModel.selectedUser) { user in
                 OtherUserView()
                     .environmentObject(viewModel)
                     .navigationBarBackButtonHidden(true)
-            }
-            .navigationDestination(isPresented: Binding(
-                get: { selectedPromptForDraft != nil },
-                set: { if !$0 { selectedPromptForDraft = nil } }
-            )) {
-                if let prompt = selectedPromptForDraft {
-                    NewPromptedDraftView(selectedPrompt: prompt)
-                        .environmentObject(userViewModel)
-                        .environmentObject(homeViewModel)
-                        .environmentObject(bannerManager)
-                        .environmentObject(tabManager)
-                        .navigationBarBackButtonHidden(true)
-                        .toolbar(.hidden, for: .tabBar)
-                }
             }
             .sheet(item: $viewModel.selectedExploreNote) { note in
                 ExploreNoteDetailSheet(
@@ -110,6 +88,7 @@ struct ExploreView: View {
                     }
                 )
                 .environmentObject(bannerManager)
+                .environmentObject(userViewModel)
             }
             .animation(.snappy(duration: 0.25), value: viewModel.isSearchFocused)
         }

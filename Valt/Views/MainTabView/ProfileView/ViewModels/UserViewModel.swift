@@ -38,8 +38,12 @@ final class UserViewModel: ObservableObject {
         drafts.filter { !$0.isArchived }.count
     }
 
+    var repostedDraftCount: Int {
+        drafts.filter { ($0.isReposted || $0.isPublished) && !$0.isArchived && !$0.isHidden }.count
+    }
+
     var publishedDraftCount: Int {
-        drafts.filter { $0.isPublished }.count
+        repostedDraftCount
     }
 
     init(
@@ -199,6 +203,56 @@ final class UserViewModel: ObservableObject {
         } catch {
             print("Error adding draft: \(error.localizedDescription)")
         }
+    }
+
+    func isNoteReposted(originalID: String) -> Bool {
+        drafts.contains { ($0.id == originalID || $0.originalNoteID == originalID) && ($0.isReposted || $0.isPublished) && !$0.isArchived }
+    }
+
+    @discardableResult
+    func toggleRepost(draft: Draft, authorUsername: String? = nil) async -> Bool {
+        let currentUID = Auth.auth().currentUser?.uid ?? (isStub ? "preview" : nil)
+        guard let uid = currentUID else { return false }
+        
+        if let index = drafts.firstIndex(where: { $0.id == draft.id }) {
+            let currentStatus = drafts[index].isReposted || drafts[index].isPublished
+            let newStatus = !currentStatus
+            await updateDraft(draftID: draft.id, updatedFields: [
+                "isReposted": newStatus,
+                "isPublished": newStatus
+            ])
+            return newStatus
+        }
+        
+        if let existingRepost = drafts.first(where: { $0.originalNoteID == draft.id && ($0.isReposted || $0.isPublished) && !$0.isArchived }) {
+            await deleteDraft(draftID: existingRepost.id)
+            return false
+        }
+        
+        let newDraft = Draft(
+            id: UUID().uuidString,
+            userID: uid,
+            title: draft.title,
+            content: draft.content,
+            timestamp: Date(),
+            isFavorited: false,
+            isHidden: false,
+            isArchived: false,
+            isPublished: true,
+            prompt: draft.prompt,
+            isPrompted: draft.isPrompted,
+            isReposted: true,
+            repostedFromUsername: authorUsername ?? draft.repostedFromUsername,
+            originalNoteID: draft.id
+        )
+        await addDraft(newDraft)
+        return true
+    }
+
+    @discardableResult
+    func toggleRepost(for note: ExploreNote) async -> Bool {
+        let draft = note.asDraft
+        return await toggleRepost(draft: draft, authorUsername: note.authorUsername)
     }
 
     func fetchProfilePicture() async {
@@ -363,7 +417,8 @@ extension UserViewModel {
                 isArchived: false,
                 isPublished: true,
                 prompt: nil,
-                isPrompted: false
+                isPrompted: false,
+                isReposted: true
             ),
             Draft(
                 id: "2",
@@ -402,7 +457,9 @@ extension UserViewModel {
                 isArchived: false,
                 isPublished: true,
                 prompt: nil,
-                isPrompted: false
+                isPrompted: false,
+                isReposted: true,
+                repostedFromUsername: "@elena_v"
             ),
             Draft(
                 id: "5",
@@ -428,7 +485,8 @@ extension UserViewModel {
                 isArchived: false,
                 isPublished: true,
                 prompt: nil,
-                isPrompted: false
+                isPrompted: false,
+                isReposted: true
             ),
             Draft(
                 id: "7",

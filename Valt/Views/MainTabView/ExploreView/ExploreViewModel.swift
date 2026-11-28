@@ -18,13 +18,9 @@ final class ExploreViewModel: ObservableObject {
     @Published var userSuggestions: [OtherUser] = []
     @Published var selectedUser: OtherUser? = nil
     @Published var publishedDraftsForUser: [Draft] = []
-    @Published var generatedPrompts: [String] = []
-    
     @Published var exploreNotes: [ExploreNote] = []
     @Published var selectedExploreNote: ExploreNote? = nil
     @Published var searchScope: ExploreSearchScope = .all
-    @Published var activePromptSuggestions: [String] = []
-    private var externalAIPrompts: [String] = []
     
     @Published var isSearchFocused: Bool = false {
         didSet {
@@ -40,7 +36,6 @@ final class ExploreViewModel: ObservableObject {
         self.repository = repository
         self.tabManager = tabManager
         self.exploreNotes = []
-        self.refreshPromptSuggestions()
         
         Task {
             await loadExploreNotes()
@@ -84,25 +79,6 @@ final class ExploreViewModel: ObservableObject {
         generator.impactOccurred()
         
         await loadExploreNotes()
-        withAnimation(.snappy(duration: 0.25)) {
-            refreshPromptSuggestions()
-        }
-    }
-    
-    func integrateAIPrompts(_ prompts: [String]) {
-        let valid = prompts.filter { !$0.isEmpty && !$0.contains("Come back when you have") }
-        guard valid != self.externalAIPrompts else { return }
-        self.externalAIPrompts = valid
-        refreshPromptSuggestions()
-    }
-    
-    func refreshPromptSuggestions() {
-        var pool = Self.curatedPrompts.shuffled()
-        if !externalAIPrompts.isEmpty {
-            let aiShuffled = externalAIPrompts.shuffled()
-            pool = aiShuffled + pool
-        }
-        self.activePromptSuggestions = pool
     }
     
     func toggleFavorite(for note: ExploreNote) {
@@ -230,55 +206,4 @@ final class ExploreViewModel: ObservableObject {
         self.userSuggestions = []
         self.isSearching = false
     }
-    
-    static let curatedPrompts: [String] = [
-        "What brought you unexpected peace today?",
-        "What is something non-essential you recently stopped doing to protect your focus?",
-        "Write about an opinion you've changed your mind about over the years.",
-        "What is a quiet habit that has kept you going through self-doubt?",
-        "Describe a micro-moment from this week that you want to remember.",
-        "What book or sentence altered the way you make daily decisions?",
-        "What is a piece of advice you often give but struggle to follow yourself?",
-        "What made you feel truly alive in the last forty-eight hours?",
-        "Who in your life makes you feel understood without explaining yourself?",
-        "What is a promise you made to yourself that you are still keeping?",
-        "Describe a place where your thoughts automatically slow down.",
-        "What truth did you recently accept that was hard to swallow?",
-        "If you could tell your younger self one thing about failure, what would it be?",
-        "What is an unanswered question you find yourself coming back to?",
-        "What small ritual brings rhythm to an otherwise chaotic day?",
-        "Write about something you forgave someone for without them asking.",
-        "What emotion do you tend to suppress the most, and why?",
-        "What does genuine rest look like for you when sleep isn't enough?",
-        "What is something you loved doing as a child that you rarely do now?",
-        "How do you know when a decision is coming from intuition versus fear?",
-        "What is a conversation you need to have, but have been postponing?",
-        "What boundary did you set that made your life noticeably better?",
-        "Write about a stranger who left an unexpected imprint on your memory.",
-        "What is something you are proud of that nobody else knows about?",
-        "What has silence taught you when words fell short?",
-        "What do you need to let go of before you can move forward?",
-        "How has your definition of success shifted over the past year?",
-        "Describe a moment when you felt proud of how you handled yourself.",
-        "What is a belief you held strongly that no longer serves who you are?",
-        "What is the kindest thing someone did for you during a dark season?",
-        "What would you do today if you weren't concerned with anyone's approval?",
-        "What is a memory that always brings a gentle smile to your face?",
-        "How do you recharge when your social battery reaches zero?",
-        "What does home feel like when it isn't a physical place?",
-        "What is a creative project or dream you haven't spoken aloud yet?",
-        "What part of your personality has softened with time?",
-        "What is something you wish people understood about your quiet moments?",
-        "What was a turning point in your life that didn't feel significant until later?",
-        "What are you holding onto that feels heavier than it needs to be?",
-        "Describe the atmosphere of your ideal morning from start to finish.",
-        "What is something ordinary that you find extraordinary?",
-        "What does patience feel like in your body when you are waiting for an answer?",
-        "Who has been an anchor in your life, even from a distance?",
-        "What is a lesson about love or friendship you had to learn the hard way?",
-        "If today was your last ordinary day, what would you pay attention to?",
-        "What is a fear you've outgrown without realizing it?",
-        "What is something you are curious about right now?",
-        "How do you know you are making progress when results are invisible?"
-    ]
 }

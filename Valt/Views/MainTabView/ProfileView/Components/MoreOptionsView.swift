@@ -24,9 +24,16 @@ struct MoreOptionsView: View {
                             
                             Spacer()
                         
-                            Image(moreOption.imageName)
-                                .resizable()
-                                .frame(width: 20, height: 20)
+                            if moreOption.isSystemImage {
+                                Image(systemName: moreOption.imageName)
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundColor(moreOption == .delete ? Color("ValtRed") : Color("TextColor"))
+                                    .frame(width: 20, height: 20)
+                            } else {
+                                Image(moreOption.imageName)
+                                    .resizable()
+                                    .frame(width: 20, height: 20)
+                            }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 15)
