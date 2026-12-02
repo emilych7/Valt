@@ -3,7 +3,7 @@ import SwiftUI
 struct ExploreNoteCard: View {
     @EnvironmentObject private var userViewModel: UserViewModel
     let note: ExploreNote
-    let span: ExploreGridSpan
+    var span: ExploreGridSpan = .spotlight
     let onSelect: (ExploreNote) -> Void
     let onAuthorTap: (OtherUser) -> Void
     let onFavoriteToggle: (ExploreNote) -> Void
@@ -12,32 +12,17 @@ struct ExploreNoteCard: View {
         Button {
             onSelect(note)
         } label: {
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color("CardColor"))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
-                    )
-                    .shadow(
-                        color: Color.black.opacity(0.03),
-                        radius: 6,
-                        x: 0,
-                        y: 3
-                    )
-                
-                switch span {
-                case .tall:
-                    tallCardContent
-                case .compact:
-                    compactCardContent
-                case .standard:
-                    standardCardContent
-                case .spotlight:
-                    spotlightCardContent
-                }
-            }
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
+            feedCardContent
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color("CardColor"))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                        )
+                )
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -86,244 +71,139 @@ struct ExploreNoteCard: View {
         }
     }
     
-    private var tallCardContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                if note.isPrompted {
-                    HStack(spacing: 4) {
-                        Image("promptsIcon")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 10, height: 10)
-                        Text("Prompted")
-                            .font(.custom("OpenSans-SemiBold", size: 9))
-                    }
-                    .foregroundColor(Color("TextColor"))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(Color("BubbleColor")))
-                }
-                
-                Spacer()
-                
-                Text(note.relativeTime)
-                    .font(.custom("OpenSans-Regular", size: 10))
-                    .foregroundColor(Color("TextColor").opacity(0.5))
-            }
-            
-            if let promptText = note.prompt, !promptText.isEmpty {
-                Text(promptText)
-                    .font(.custom("OpenSans-Medium", size: 10))
-                    .foregroundColor(Color("TextColor").opacity(0.75))
-                    .lineLimit(2)
-                    .italic()
-                    .padding(.vertical, 2)
-            }
-            
-            Text(note.title)
-                .font(.custom("OpenSans-Bold", size: 14))
-                .foregroundColor(Color("TextColor"))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            
-            Text(note.content)
-                .font(.custom("OpenSans-Regular", size: 11))
-                .foregroundColor(Color("TextColor").opacity(0.85))
-                .lineSpacing(3)
-                .lineLimit(5)
-                .multilineTextAlignment(.leading)
-            
-            Spacer(minLength: 0)
-            
-            authorRow(avatarSize: 22, textSize: 11)
-        }
-        .padding(12)
-        .frame(height: 260)
-    }
-    
-    private var compactCardContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if note.isPrompted {
-                HStack(spacing: 4) {
-                    Image("promptsIcon")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 10, height: 10)
-                    Text("Prompted")
-                        .font(.custom("OpenSans-SemiBold", size: 9))
-                }
-                .foregroundColor(Color("TextColor"))
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(Color("BubbleColor")))
-            }
-            
-            Text(note.title)
-                .font(.custom("OpenSans-Bold", size: 12))
-                .foregroundColor(Color("TextColor"))
-                .lineLimit(1)
-            
-            Text(note.content)
-                .font(.custom("OpenSans-Regular", size: 10.5))
-                .foregroundColor(Color("TextColor").opacity(0.8))
-                .lineLimit(note.isPrompted ? 2 : 3)
-                .lineSpacing(2)
-            
-            Spacer(minLength: 0)
-            
-            authorRow(avatarSize: 18, textSize: 10)
-        }
-        .padding(10)
-        .frame(height: 124)
-    }
-    
-    private var standardCardContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if note.isPrompted {
-                HStack(spacing: 4) {
-                    Image("promptsIcon")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 10, height: 10)
-                    Text("Prompted")
-                        .font(.custom("OpenSans-SemiBold", size: 9))
-                }
-                .foregroundColor(Color("TextColor"))
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(Color("BubbleColor")))
-            }
-            
-            Text(note.title)
-                .font(.custom("OpenSans-Bold", size: 13))
-                .foregroundColor(Color("TextColor"))
-                .lineLimit(2)
-            
-            Text(note.content)
-                .font(.custom("OpenSans-Regular", size: 11))
-                .foregroundColor(Color("TextColor").opacity(0.8))
-                .lineSpacing(2.5)
-                .lineLimit(note.isPrompted ? 3 : 4)
-            
-            Spacer(minLength: 0)
-            
-            authorRow(avatarSize: 20, textSize: 10.5)
-        }
-        .padding(11)
-        .frame(height: 160)
-    }
-    
-    private var spotlightCardContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+    private var feedCardContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center,spacing: 5) {
                 Button {
                     onAuthorTap(note.asOtherUser)
                 } label: {
-                    HStack(spacing: 7) {
-                        authorAvatar(size: 26)
-                        
-                        Text(note.authorUsername)
-                            .font(.custom("OpenSans-SemiBold", size: 13))
-                            .foregroundColor(Color("TextColor"))
-                    }
+                    authorAvatar(size: 38)
                 }
                 .buttonStyle(.plain)
                 
-                Spacer()
+                VStack (alignment: .leading) {
+                    Button {
+                        onAuthorTap(note.asOtherUser)
+                    } label: {
+                        Text(note.authorUsername)
+                            .font(.custom("OpenSans-Bold", size: 14))
+                            .foregroundColor(Color("TextColor"))
+                            .lineLimit(1)
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Text(note.relativeTime)
+                        .font(.custom("OpenSans-Regular", size: 13))
+                        .foregroundColor(Color("TextColor").opacity(0.75))
+                        .lineLimit(1)
+                }
+                
+                Spacer(minLength: 4)
                 
                 if note.isPrompted {
                     HStack(spacing: 4) {
                         Image("promptsIcon")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 10, height: 10)
-                        Text("Prompted")
-                            .font(.custom("OpenSans-SemiBold", size: 9))
+                            .frame(width: 15, height: 15)
                     }
                     .foregroundColor(Color("TextColor"))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Color("BubbleColor")))
+                    .background(Capsule().fill(.purple))
                 }
             }
             
-            Text(note.title)
-                .font(.custom("OpenSans-Bold", size: 15))
-                .foregroundColor(Color("TextColor"))
-                .lineLimit(1)
-            
-            Text(note.content)
-                .font(.custom("OpenSans-Regular", size: 12))
-                .foregroundColor(Color("TextColor").opacity(0.85))
-                .lineSpacing(3)
-                .lineLimit(3)
-            
-            Spacer(minLength: 0)
-            
-            HStack {
-                Text(note.formattedDate)
-                    .font(.custom("OpenSans-Regular", size: 11))
-                    .foregroundColor(Color("TextColor").opacity(0.5))
+            VStack (alignment: .leading, spacing: 5) {
                 
-                Spacer()
-                
-                Button {
-                    onFavoriteToggle(note)
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: note.isFavorited ? "star.fill" : "star")
-                            .font(.system(size: 13))
-                            .foregroundColor(note.isFavorited ? .yellow : Color("TextColor").opacity(0.6))
+                if let promptText = note.prompt, !promptText.isEmpty {
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(.purple)
+                            .frame(width: 2)
                         
-                        Text("\(note.favoritesCount)")
-                            .font(.custom("OpenSans-SemiBold", size: 11))
-                            .foregroundColor(Color("TextColor").opacity(0.8))
+                        Text(promptText)
+                            .font(.custom("OpenSans-Medium", size: 12))
+                            .foregroundColor(Color("TextColor").opacity(0.75))
+                            .italic()
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(Color("BubbleColor").opacity(0.6)))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 2)
                 }
-                .buttonStyle(.plain)
+                
+                if !note.title.isEmpty && note.title != "(Untitled)" && !note.content.hasPrefix(note.title) {
+                    Text(note.title)
+                        .font(.custom("OpenSans-SemiBold", size: 15))
+                        .foregroundColor(Color("TextColor"))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                
+                Text(note.content)
+                    .font(.custom("OpenSans-Regular", size: 14))
+                    .foregroundColor(Color("TextColor"))
+                    .lineSpacing(1.0)
+                    .lineLimit(6)
+                    .multilineTextAlignment(.leading)
+                
+                actionRow
+                    .padding(.top, 5)
             }
+            .padding(.horizontal, 5)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity)
-        .frame(height: 155)
+        .padding(.horizontal, 10)
+        .padding(.top, 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
     
-    private func authorRow(avatarSize: CGFloat, textSize: CGFloat) -> some View {
-        HStack(spacing: 5) {
-            Button {
-                onAuthorTap(note.asOtherUser)
-            } label: {
-                HStack(spacing: 5) {
-                    authorAvatar(size: avatarSize)
-                    
-                    Text(note.authorUsername)
-                        .font(.custom("OpenSans-SemiBold", size: textSize))
-                        .foregroundColor(Color("TextColor"))
-                        .lineLimit(1)
-                }
-            }
-            .buttonStyle(.plain)
-            
-            Spacer(minLength: 4)
-            
+    private var actionRow: some View {
+        let isReposted = userViewModel.isNoteReposted(originalID: note.id)
+        
+        return HStack(spacing: 25) {
             Button {
                 onFavoriteToggle(note)
             } label: {
-                HStack(spacing: 3) {
+                HStack(spacing: 5) {
                     Image(systemName: note.isFavorited ? "star.fill" : "star")
-                        .font(.system(size: textSize))
-                        .foregroundColor(note.isFavorited ? .yellow : Color("TextColor").opacity(0.55))
+                        .font(.system(size: 14))
+                        .foregroundColor(note.isFavorited ? .yellow : Color("TextColor").opacity(0.75))
                     
                     Text("\(note.favoritesCount)")
-                        .font(.custom("OpenSans-Regular", size: textSize))
-                        .foregroundColor(Color("TextColor").opacity(0.7))
+                        .font(.custom("OpenSans-Regular", size: 13))
+                        .foregroundColor(note.isFavorited ? Color(.yellow) : Color("TextColor").opacity(0.75))
                 }
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            
+            Button {
+                Task {
+                    _ = await userViewModel.toggleRepost(for: note)
+                }
+            } label: {
+                Image(systemName: "arrow.2.squarepath")
+                    .font(.system(size: 14, weight: isReposted ? .semibold : .regular))
+                    .foregroundColor(isReposted ? Color("TextColor") : Color("TextColor").opacity(0.5))
+                    .padding(.vertical, 2)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            
+            ShareLink(item: "\(note.title)\n\n\(note.content)\n\n— \(note.authorUsername) on Valt") {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 14))
+                    .foregroundColor(Color("TextColor").opacity(0.5))
+                    .padding(.vertical, 2)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            
+            Spacer(minLength: 0)
         }
+        .padding(.bottom, 12)
     }
     
     private func authorAvatar(size: CGFloat) -> some View {

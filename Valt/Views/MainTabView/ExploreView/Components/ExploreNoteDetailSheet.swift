@@ -17,7 +17,7 @@ struct ExploreNoteDetailSheet: View {
                         onAuthorTap(note.asOtherUser)
                     } label: {
                         HStack(spacing: 10) {
-                            authorAvatar(size: 38)
+                            authorAvatar(size: 40)
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(note.authorUsername)
@@ -38,7 +38,7 @@ struct ExploreNoteDetailSheet: View {
                         dismiss()
                         onAuthorTap(note.asOtherUser)
                     } label: {
-                        Text("Profile")
+                        Text("View Profile")
                             .font(.custom("OpenSans-SemiBold", size: 12))
                             .foregroundColor(Color("TextColor"))
                             .padding(.horizontal, 12)
@@ -54,21 +54,21 @@ struct ExploreNoteDetailSheet: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(Color("TextColor").opacity(0.4))
+                            .font(.system(size: 30))
+                            .foregroundColor(Color("ValtRed"))
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 18)
                 .padding(.bottom, 12)
-                .background(Color("AppBackgroundColor"))
+                .background(Color("CardColor"))
                 
                 Divider()
-                    .background(Color("TextColor").opacity(0.1))
+                    .background(Color("BubbleColor").opacity(0.25))
                 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 10) {
                         if let promptText = note.prompt, !promptText.isEmpty {
                             HStack(alignment: .top, spacing: 10) {
                                 Image("promptsIcon")
@@ -78,7 +78,7 @@ struct ExploreNoteDetailSheet: View {
                                     .padding(.top, 2)
                                 
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("PROMPT INSPIRATION")
+                                    Text("PROMPT")
                                         .font(.custom("OpenSans-Bold", size: 10))
                                         .foregroundColor(Color("TextColor").opacity(0.6))
                                         .tracking(1)
@@ -89,15 +89,15 @@ struct ExploreNoteDetailSheet: View {
                                         .italic()
                                 }
                             }
-                            .padding(14)
+                            .padding(5)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .fill(Color("CardColor"))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .stroke(Color("TextColor").opacity(0.1), lineWidth: 1)
-                                    )
+//                                    .overlay(
+//                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+//                                            .stroke(Color("TextColor").opacity(0.1), lineWidth: 1)
+//                                    )
                             )
                         }
                         
@@ -113,21 +113,6 @@ struct ExploreNoteDetailSheet: View {
                             .textSelection(.enabled)
                         
                         Spacer(minLength: 24)
-                        
-                        if note.isPrompted {
-                            HStack(spacing: 6) {
-                                Image("promptsIcon")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 12, height: 12)
-                                Text("Prompted")
-                                    .font(.custom("OpenSans-SemiBold", size: 12))
-                            }
-                            .foregroundColor(Color("TextColor").opacity(0.8))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(Color("BubbleColor")))
-                        }
                     }
                     .padding(22)
                 }
@@ -230,7 +215,7 @@ struct ExploreNoteDetailSheet: View {
             }
             .background(Color("AppBackgroundColor").ignoresSafeArea())
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large, .large])
         .presentationDragIndicator(.visible)
     }
     

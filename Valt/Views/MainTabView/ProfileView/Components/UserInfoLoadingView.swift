@@ -2,7 +2,7 @@ import SwiftUI
 
 struct UserInfoLoadingView: View {
     var body: some View {
-        skeletonRow(text: "@username", font: .custom("OpenSans-SemiBold", size: 21))
+        skeletonRow(text: "username", font: .custom("OpenSans-SemiBold", size: 21))
         skeletonRow(text: "-- drafts", font: .custom("OpenSans-Regular", size: 15))
         skeletonRow(text: "-- reposts", font: .custom("OpenSans-Regular", size: 15))
     }

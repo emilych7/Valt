@@ -5,10 +5,12 @@ struct ExploreView: View {
     @EnvironmentObject private var bannerManager: BannerManager
     @EnvironmentObject private var userViewModel: UserViewModel
     
-    @StateObject private var viewModel = ExploreViewModel()
+    @StateObject private var viewModel: ExploreViewModel
     @FocusState private var isSearchFocused: Bool
     
-    init(homeViewModel: HomeViewModel? = nil) {}
+    init(homeViewModel: HomeViewModel? = nil, viewModel: ExploreViewModel? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel ?? ExploreViewModel())
+    }
     
     var body: some View {
         NavigationStack {
@@ -26,12 +28,11 @@ struct ExploreView: View {
                             viewModel.resetSearch()
                         }
                     )
-                    .padding(.bottom, 6)
                 }
                 .background(Color("AppBackgroundColor"))
                 .overlay(
                     Rectangle()
-                        .fill(Color("TextColor").opacity(0.08))
+                        .fill(Color("BubbleColor").opacity(0.25))
                         .frame(height: 1),
                     alignment: .bottom
                 )
@@ -64,7 +65,7 @@ struct ExploreView: View {
                 }
                 .animation(.easeInOut(duration: 0.25), value: viewModel.isNotesLoading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color("TextFieldBackground").opacity(0.45))
+                .background(Color("TextFieldBackground"))
             }
             .background(Color("AppBackgroundColor").ignoresSafeArea())
             .onAppear {
@@ -132,12 +133,10 @@ struct ExploreView: View {
                     LazyVStack(alignment: .leading, spacing: 14) {
                         if (viewModel.searchScope == .all || viewModel.searchScope == .creators) && !viewModel.userSuggestions.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("CREATORS")
+                                Text("Creators")
                                     .font(.custom("OpenSans-Bold", size: 11))
-                                    .foregroundColor(Color("TextColor").opacity(0.55))
+                                    .foregroundColor(Color("TextColor").opacity(0.75))
                                     .tracking(1)
-                                    .padding(.horizontal, 22)
-                                    .padding(.top, 12)
                                 
                                 ForEach(viewModel.userSuggestions) { user in
                                     userSearchCell(user)
@@ -147,12 +146,10 @@ struct ExploreView: View {
                         
                         if (viewModel.searchScope == .all || viewModel.searchScope == .notes) && !viewModel.filteredExploreNotes.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("MATCHING NOTES (\(viewModel.filteredExploreNotes.count))")
+                                Text("\(viewModel.filteredExploreNotes.count) matching notes")
                                     .font(.custom("OpenSans-Bold", size: 11))
-                                    .foregroundColor(Color("TextColor").opacity(0.55))
+                                    .foregroundColor(Color("TextColor").opacity(0.75))
                                     .tracking(1)
-                                    .padding(.horizontal, 22)
-                                    .padding(.top, 14)
                                 
                                 ForEach(viewModel.filteredExploreNotes) { note in
                                     noteSearchResultCell(note)
@@ -195,7 +192,7 @@ struct ExploreView: View {
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(user.username)
-                        .font(.custom("OpenSans-SemiBold", size: 15))
+                        .font(.custom("OpenSans-SemiBold", size: 14))
                         .foregroundColor(Color("TextColor"))
                     
                     Text("Valt Creator")
@@ -242,16 +239,15 @@ struct ExploreView: View {
                                 .foregroundColor(Color("TextColor").opacity(0.4))
                         }
                         
-                        Text(note.authorUsername)
-                            .font(.custom("OpenSans-SemiBold", size: 12))
-                            .foregroundColor(Color("TextColor").opacity(0.7))
-                        
-                        Text("•")
-                            .foregroundColor(Color("TextColor").opacity(0.3))
-                        
-                        Text(note.relativeTime)
-                            .font(.custom("OpenSans-Regular", size: 11))
-                            .foregroundColor(Color("TextColor").opacity(0.5))
+                        VStack (spacing: 10) {
+                            Text(note.authorUsername)
+                                .font(.custom("OpenSans-SemiBold", size: 12))
+                                .foregroundColor(Color("TextColor").opacity(0.7))
+                            
+                            Text(note.relativeTime)
+                                .font(.custom("OpenSans-Regular", size: 11))
+                                .foregroundColor(Color("TextColor").opacity(0.5))
+                        }
                         
                         Spacer()
                         
@@ -259,7 +255,7 @@ struct ExploreView: View {
                             Image("promptsIcon")
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 10, height: 10)
+                                .frame(width: 15, height: 15)
                         }
                     }
                     
@@ -296,8 +292,15 @@ struct ExploreView: View {
     }
 }
 
-#Preview {
-    ExploreView(homeViewModel: HomeViewModel(userViewModel: UserViewModel.preview))
+#Preview("Explore Feed") {
+    ExploreView(viewModel: .preview)
+        .environmentObject(TabManager())
+        .environmentObject(BannerManager())
+        .environmentObject(UserViewModel.preview)
+}
+
+#Preview("Explore Loading") {
+    ExploreView(viewModel: .previewLoading)
         .environmentObject(TabManager())
         .environmentObject(BannerManager())
         .environmentObject(UserViewModel.preview)

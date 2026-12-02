@@ -206,4 +206,20 @@ final class ExploreViewModel: ObservableObject {
         self.userSuggestions = []
         self.isSearching = false
     }
+
+#if DEBUG
+    private init(previewNotes: [ExploreNote], isNotesLoading: Bool) {
+        self.repository = DraftRepository()
+        self.exploreNotes = previewNotes
+        self.isNotesLoading = isNotesLoading
+    }
+
+    static var preview: ExploreViewModel {
+        ExploreViewModel(previewNotes: ExploreNote.sampleNotes, isNotesLoading: false)
+    }
+
+    static var previewLoading: ExploreViewModel {
+        ExploreViewModel(previewNotes: [], isNotesLoading: true)
+    }
+#endif
 }

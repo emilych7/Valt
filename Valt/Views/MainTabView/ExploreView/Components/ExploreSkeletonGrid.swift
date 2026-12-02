@@ -3,154 +3,88 @@ import SwiftUI
 struct ExploreSkeletonGrid: View {
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 14) {
-                HStack(alignment: .top, spacing: 12) {
-                    skeletonTallCard
-                    
-                    VStack(spacing: 12) {
-                        skeletonCompactCard
-                        skeletonCompactCard
-                    }
-                    .frame(maxWidth: .infinity)
+            LazyVStack(spacing: 12) {
+                ForEach(0..<5, id: \.self) { index in
+                    skeletonFeedCard(tall: index.isMultiple(of: 2))
                 }
-                
-                skeletonSpotlightCard
-                
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(spacing: 12) {
-                        skeletonCompactCard
-                        skeletonCompactCard
-                    }
-                    .frame(maxWidth: .infinity)
-                    
-                    skeletonTallCard
-                }
-                
-                skeletonSpotlightCard
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 10)
-            .padding(.bottom, 24)
+            .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
         .allowsHitTesting(false)
     }
     
-    private var skeletonTallCard: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color("TextFieldBackground"))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color("TextColor").opacity(0.18), lineWidth: 1)
-                )
-                .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
+    private func skeletonFeedCard(tall: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Circle()
+                .fill(Color.gray.opacity(0.25))
+                .frame(width: 38, height: 38)
             
             VStack(alignment: .leading, spacing: 8) {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                    .frame(maxWidth: 100)
-                
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                    .frame(maxWidth: 90)
-                
-                Spacer()
-                
-                HStack {
+                HStack(spacing: 8) {
                     RoundedRectangle(cornerRadius: 6)
                         .fill(Color.gray.opacity(0.25))
-                        .frame(width: 50, height: 12)
+                        .frame(width: 90, height: 13)
+                    
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 36, height: 12)
+                    
                     Spacer()
                 }
-            }
-            .padding(12)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 260)
-        .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
-        .shimmer()
-        .redacted(reason: .placeholder)
-    }
-    
-    private var skeletonCompactCard: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color("TextFieldBackground"))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color("TextColor").opacity(0.18), lineWidth: 1)
-                )
-                .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                    .frame(maxWidth: 80)
                 
                 RoundedRectangle(cornerRadius: 6)
                     .fill(Color.gray.opacity(0.25))
                     .frame(height: 14)
+                    .frame(maxWidth: 200)
                 
-                Spacer()
-            }
-            .padding(10)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 124)
-        .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
-        .shimmer()
-        .redacted(reason: .placeholder)
-    }
-    
-    private var skeletonSpotlightCard: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color("TextFieldBackground"))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color("TextColor").opacity(0.18), lineWidth: 1)
-                )
-                .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.gray.opacity(0.2))
+                    .frame(height: 13)
+                
+                if tall {
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.gray.opacity(0.25))
-                        .frame(width: 80, height: 14)
-                    Spacer()
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(height: 13)
+                    
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.gray.opacity(0.25))
-                        .frame(width: 50, height: 14)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(height: 13)
+                        .frame(maxWidth: 160)
+                } else {
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(height: 13)
+                        .frame(maxWidth: 180)
                 }
                 
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                    .frame(maxWidth: 220)
-                
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.gray.opacity(0.25))
-                    .frame(height: 14)
-                
-                Spacer()
+                HStack(spacing: 24) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 34, height: 12)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 24, height: 12)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 24, height: 12)
+                    Spacer()
+                }
+                .padding(.top, 4)
             }
-            .padding(14)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 155)
-        .shadow(color: Color.black.opacity(0.15), radius: 4, x: 0, y: 2)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color("CardColor"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                )
+        )
         .shimmer()
         .redacted(reason: .placeholder)
     }

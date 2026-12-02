@@ -135,8 +135,8 @@ struct CustomTabBar: View {
     @ObservedObject var userViewModel: UserViewModel
     @Namespace private var tabNamespace
     
-    private let iconSize: CGFloat = 19
-    private let profileSize: CGFloat = 21
+    private let iconSize: CGFloat = 25
+    private let profileSize: CGFloat = 26
 
     var body: some View {
         HStack(spacing: 6) {
@@ -154,11 +154,11 @@ struct CustomTabBar: View {
             )
             profileTabButton
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
         .background {
             Capsule(style: .continuous)
-                .fill(.ultraThinMaterial)
+                .fill(Color("AppBackgroundColor"))
                 .overlay(
                     Capsule(style: .continuous)
                         .stroke(Color("TextColor").opacity(0.09), lineWidth: 0.8)
@@ -183,9 +183,8 @@ struct CustomTabBar: View {
                 .renderingMode(.template)
                 .aspectRatio(contentMode: .fit)
                 .frame(width: iconSize, height: iconSize)
-                .scaleEffect(selection == tab ? 1.08 : 1.0)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .padding(.vertical, 7)
                 .contentShape(Capsule(style: .continuous))
                 .foregroundColor(selection == tab ? Color("TextColor") : Color("TextColor").opacity(0.42))
                 .background {
@@ -208,9 +207,8 @@ struct CustomTabBar: View {
             triggerSelection(.profile)
         } label: {
             profileIcon
-                .scaleEffect(selection == .profile ? 1.08 : 1.0)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .padding(.vertical, 7)
                 .contentShape(Capsule(style: .continuous))
                 .foregroundColor(selection == .profile ? Color("TextColor") : Color("TextColor").opacity(0.42))
                 .background {
@@ -258,10 +256,6 @@ struct CustomTabBar: View {
                     .resizable()
                     .frame(width: profileSize, height: profileSize)
                     .clipShape(Circle())
-                    .overlay(
-                        Circle()
-                            .stroke(Color("TextColor").opacity(selection == .profile ? 0.7 : 0.2), lineWidth: 0.8)
-                    )
             } else {
                 defaultProfileIcon
             }
@@ -274,9 +268,5 @@ struct CustomTabBar: View {
         Circle()
             .fill(Color("BubbleColor").opacity(selection == .profile ? 1.0 : 0.45))
             .frame(width: profileSize, height: profileSize)
-            .overlay(
-                Circle()
-                    .stroke(Color("TextColor").opacity(selection == .profile ? 0.6 : 0.15), lineWidth: 0.8)
-            )
     }
 }

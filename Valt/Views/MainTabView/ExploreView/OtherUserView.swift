@@ -50,7 +50,7 @@ struct OtherUserView: View {
                 id: draft.id,
                 title: draft.title,
                 content: draft.content,
-                authorUsername: viewModel.selectedUser?.username ?? "@user",
+                authorUsername: viewModel.selectedUser?.username ?? "user",
                 authorID: draft.userID,
                 authorProfileImageURL: viewModel.selectedUser?.profileImageURL ?? "",
                 timestamp: draft.timestamp,

@@ -193,10 +193,6 @@ struct LargeProfilePictureView: View {
                         .fill(Color("ValtRed"))
                         .frame(width: 44, height: 44)
                         .overlay(
-                            Circle()
-                                .stroke(Color.black.opacity(0.35), lineWidth: 2)
-                        )
-                        .overlay(
                             Image("exitIcon")
                                 .renderingMode(.template)
                                 .resizable()

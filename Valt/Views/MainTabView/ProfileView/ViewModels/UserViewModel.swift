@@ -8,7 +8,7 @@ final class UserViewModel: ObservableObject {
     @Published var userLoadingState: ContentLoadingState = .complete
     @Published var profileLoadingState: ContentLoadingState = .loading
     
-    @Published var username: String = "@username"
+    @Published var username: String = "username"
     @Published var followerCount: Int = 0
     
     @Published var drafts: [Draft] = []
@@ -376,7 +376,7 @@ final class UserViewModel: ObservableObject {
     
     func clearData() {
         self.drafts = []
-        self.username = "@username"
+        self.username = "username"
         self.followerCount = 0
         self.profileImage = nil
         self.profilePictureURL = nil
@@ -459,7 +459,7 @@ extension UserViewModel {
                 prompt: nil,
                 isPrompted: false,
                 isReposted: true,
-                repostedFromUsername: "@elena_v"
+                repostedFromUsername: "elena_v"
             ),
             Draft(
                 id: "5",

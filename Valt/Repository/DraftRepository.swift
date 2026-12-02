@@ -202,7 +202,7 @@ final class DraftRepository: DraftRepositoryProtocol {
                                 let userDoc = try await self.db.collection("users").document(uid).getDocument()
                                 if let data = userDoc.data(), let name = data["username"] as? String, !name.isEmpty {
                                     let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                                    username = clean.hasPrefix("@") ? clean : "@\(clean)"
+                                    username = clean.hasPrefix("@") ? String(clean.dropFirst()) : clean
                                 }
                             } catch { }
                             
@@ -215,14 +215,14 @@ final class DraftRepository: DraftRepositoryProtocol {
                                     if let doc = usernameSnapshot.documents.first {
                                         let name = doc.documentID.trimmingCharacters(in: .whitespacesAndNewlines)
                                         if !name.isEmpty {
-                                            username = name.hasPrefix("@") ? name : "@\(name)"
+                                            username = name.hasPrefix("@") ? String(name.dropFirst()) : name
                                         }
                                     }
                                 } catch { }
                             }
                             
                             if username.isEmpty {
-                                username = "@user"
+                                username = "user"
                             }
                             
                             let photoURL = await self.getProfileImageURL(for: uid)
@@ -249,7 +249,7 @@ final class DraftRepository: DraftRepositoryProtocol {
                     let isFavorited = data["isFavorited"] as? Bool ?? false
                     
                     let authorInfo = authors[userID]
-                    let authorUsername = authorInfo?.username ?? (userID.isEmpty ? "@user" : "@user_\(userID.prefix(5))")
+                    let authorUsername = authorInfo?.username ?? (userID.isEmpty ? "user" : "user_\(userID.prefix(5))")
                     let authorImageURL = authorInfo?.profileImageURL ?? ""
                     
                     let span: ExploreGridSpan
