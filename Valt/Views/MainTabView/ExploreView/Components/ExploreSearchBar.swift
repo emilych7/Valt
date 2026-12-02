@@ -51,7 +51,7 @@ struct ExploreSearchBar: View {
                 .frame(height: 46)
                 .background(
                     Capsule(style: .continuous)
-                        .fill(Color("BubbleColor").opacity(0.75))
+                        .fill(Color("BubbleColor").opacity(0.50))
                 )
                 
                 if fieldFocused || !searchText.isEmpty {

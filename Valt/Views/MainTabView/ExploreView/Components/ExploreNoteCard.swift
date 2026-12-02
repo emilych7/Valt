@@ -73,7 +73,7 @@ struct ExploreNoteCard: View {
     
     private var feedCardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center,spacing: 5) {
+            HStack(alignment: .center,spacing: 10) {
                 Button {
                     onAuthorTap(note.asOtherUser)
                 } label: {
@@ -108,13 +108,14 @@ struct ExploreNoteCard: View {
                             .frame(width: 15, height: 15)
                     }
                     .foregroundColor(Color("TextColor"))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 5)
                     .background(Capsule().fill(.purple))
                 }
             }
+            .padding(.trailing, 3)
             
-            VStack (alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 5) {
                 
                 if let promptText = note.prompt, !promptText.isEmpty {
                     HStack(spacing: 6) {
@@ -123,7 +124,7 @@ struct ExploreNoteCard: View {
                             .frame(width: 2)
                         
                         Text(promptText)
-                            .font(.custom("OpenSans-Medium", size: 12))
+                            .font(.custom("OpenSans-Medium", size: 13))
                             .foregroundColor(Color("TextColor").opacity(0.75))
                             .italic()
                             .lineLimit(2)
