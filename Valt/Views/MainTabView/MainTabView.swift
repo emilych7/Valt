@@ -31,8 +31,10 @@ struct MainTabView: View {
                         PromptsView(homeViewModel: homeViewModel)
                             .frame(width: screenWidth, height: screenHeight)
                         
-                        NewDraftView(userViewModel: userViewModel, isActive: selection == .home)
-                            .frame(width: screenWidth, height: screenHeight)
+                        NavigationStack {
+                            NewDraftView(userViewModel: userViewModel, isActive: selection == .home)
+                        }
+                        .frame(width: screenWidth, height: screenHeight)
                         
                         ProfileView(mainTabSelection: $selection)
                             .frame(width: screenWidth, height: screenHeight)
@@ -54,7 +56,7 @@ struct MainTabView: View {
                     }
                 )
             }
-            .ignoresSafeArea(edges: .bottom)
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
             
             if !tabManager.isTabBarHidden {
                 CustomTabBar(selection: $selection, userViewModel: userViewModel)
@@ -154,20 +156,14 @@ struct CustomTabBar: View {
             )
             profileTabButton
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 5)
         .padding(.vertical, 5)
         .background {
             Capsule(style: .continuous)
-                .fill(Color("AppBackgroundColor"))
+                .fill(Color("TextFieldBackground"))
                 .overlay(
                     Capsule(style: .continuous)
-                        .stroke(Color("TextColor").opacity(0.09), lineWidth: 0.8)
-                )
-                .shadow(
-                    color: Color.black.opacity(0.07),
-                    radius: 12,
-                    x: 0,
-                    y: 4
+                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                 )
         }
         .frame(maxWidth: .infinity)
@@ -193,7 +189,7 @@ struct CustomTabBar: View {
                             .fill(Color("TextColor").opacity(0.08))
                             .overlay(
                                 Capsule(style: .continuous)
-                                    .stroke(Color("TextColor").opacity(0.06), lineWidth: 0.5)
+                                    .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                             )
                             .matchedGeometryEffect(id: "activeTabCapsule", in: tabNamespace)
                     }
@@ -217,7 +213,7 @@ struct CustomTabBar: View {
                             .fill(Color("TextColor").opacity(0.08))
                             .overlay(
                                 Capsule(style: .continuous)
-                                    .stroke(Color("TextColor").opacity(0.06), lineWidth: 0.5)
+                                    .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                             )
                             .matchedGeometryEffect(id: "activeTabCapsule", in: tabNamespace)
                     }

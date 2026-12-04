@@ -9,7 +9,7 @@ struct InstagramExploreGrid: View {
     
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 12) {
+            LazyVStack(spacing: 10) {
                 ForEach(notes) { note in
                     ExploreNoteCard(
                         note: note,
@@ -21,8 +21,8 @@ struct InstagramExploreGrid: View {
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.top, 10)
-            .padding(.bottom, 96)
+            .padding(.top, 60)
+            .padding(.bottom, 70)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.always, axes: .vertical)

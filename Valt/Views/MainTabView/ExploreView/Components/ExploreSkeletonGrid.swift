@@ -9,7 +9,7 @@ struct ExploreSkeletonGrid: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 10)
+            .padding(.top, 66)
             .padding(.bottom, 96)
         }
         .scrollIndicators(.hidden)
@@ -82,7 +82,7 @@ struct ExploreSkeletonGrid: View {
                 .fill(Color("CardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                 )
         )
         .shimmer()

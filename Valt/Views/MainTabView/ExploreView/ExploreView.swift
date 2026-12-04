@@ -14,29 +14,7 @@ struct ExploreView: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    ExploreSearchBar(
-                        searchText: $viewModel.searchText,
-                        isFocused: $viewModel.isSearchFocused,
-                        searchScope: $viewModel.searchScope,
-                        placeholder: "Search",
-                        onSearchChanged: {
-                            viewModel.onSearchTextChanged()
-                        },
-                        onCancel: {
-                            viewModel.resetSearch()
-                        }
-                    )
-                }
-                .background(Color("AppBackgroundColor"))
-                .overlay(
-                    Rectangle()
-                        .fill(Color("BubbleColor").opacity(0.25))
-                        .frame(height: 1),
-                    alignment: .bottom
-                )
-                
+            ZStack(alignment: .top) {
                 ZStack {
                     if isSearchingActive {
                         searchResultsView
@@ -65,9 +43,21 @@ struct ExploreView: View {
                 }
                 .animation(.easeInOut(duration: 0.25), value: viewModel.isNotesLoading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color("TextFieldBackground"))
+                .background(Color("AppBackgroundColor").ignoresSafeArea())
+                
+                ExploreSearchBar(
+                    searchText: $viewModel.searchText,
+                    isFocused: $viewModel.isSearchFocused,
+                    searchScope: $viewModel.searchScope,
+                    placeholder: "Search",
+                    onSearchChanged: {
+                        viewModel.onSearchTextChanged()
+                    },
+                    onCancel: {
+                        viewModel.resetSearch()
+                    }
+                )
             }
-            .background(Color("AppBackgroundColor").ignoresSafeArea())
             .onAppear {
                 UIScrollView.appearance().bounces = true
                 UIScrollView.appearance().alwaysBounceVertical = true
@@ -164,6 +154,7 @@ struct ExploreView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.top, 50)
     }
 
     private func userSearchCell(_ user: OtherUser) -> some View {
@@ -283,7 +274,7 @@ struct ExploreView: View {
                     .fill(Color("CardColor"))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                            .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                     )
             )
             .padding(.horizontal, 20)

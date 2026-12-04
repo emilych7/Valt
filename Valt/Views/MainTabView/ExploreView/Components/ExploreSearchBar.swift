@@ -10,14 +10,17 @@ struct ExploreSearchBar: View {
     
     @FocusState private var fieldFocused: Bool
     
+    private var showExit: Bool {
+        fieldFocused || !searchText.isEmpty
+    }
+    
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 5) {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(fieldFocused ? Color("TextColor") : Color("TextColor").opacity(0.75))
-                        .animation(.easeInOut(duration: 0.2), value: fieldFocused)
                     
                     TextField(placeholder, text: $searchText)
                         .focused($fieldFocused)
@@ -48,13 +51,18 @@ struct ExploreSearchBar: View {
                     }
                 }
                 .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity)
                 .frame(height: 46)
-                .background(
+                .background {
                     Capsule(style: .continuous)
-                        .fill(Color("BubbleColor").opacity(0.50))
-                )
+                        .fill(Color("TextFieldBackground"))
+                        .overlay(
+                            Capsule(style: .continuous)
+                                .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
+                        )
+                }
                 
-                if fieldFocused || !searchText.isEmpty {
+                if showExit {
                     Button {
                         let generator = UIImpactFeedbackGenerator(style: .light)
                         generator.prepare()
@@ -65,49 +73,27 @@ struct ExploreSearchBar: View {
                         onCancel()
                     } label: {
                         ZStack {
-                            Ellipse()
-                                .frame(width: 45, height: 45)
-                                .foregroundColor(Color("BubbleColor"))
+                            Circle()
+                                .fill(Color("BubbleColor"))
+                                .overlay(
+                                    Circle()
+                                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
+                                )
                             Image("exitIcon")
                                 .resizable()
+                                .renderingMode(.template)
                                 .scaledToFit()
-                                .frame(width: 25, height: 25)
+                                .frame(width: 22, height: 22)
+                                .foregroundColor(Color("TextColor"))
                         }
+                        .frame(width: 46, height: 46)
                     }
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .buttonStyle(.plain)
+                    .transition(.scale(scale: 0.65, anchor: .trailing).combined(with: .opacity))
                 }
             }
-            .animation(.easeInOut, value: fieldFocused)
-            .animation(.easeInOut, value: searchText.isEmpty)
-            
-//            if fieldFocused || !searchText.isEmpty {
-//                HStack(spacing: 8) {
-//                    ForEach(ExploreSearchScope.allCases) { scope in
-//                        Button {
-//                            let generator = UIImpactFeedbackGenerator(style: .light)
-//                            generator.prepare()
-//                            generator.impactOccurred()
-//                            withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) {
-//                                searchScope = scope
-//                            }
-//                        } label: {
-//                            Text(scope.rawValue)
-//                                .font(.custom("OpenSans-SemiBold", size: 13))
-//                                .padding(.horizontal, 14)
-//                                .padding(.vertical, 6)
-//                                .background(
-//                                    Capsule()
-//                                        .fill(searchScope == scope ? Color("TextColor") : Color("BubbleColor"))
-//                                )
-//                                .foregroundColor(searchScope == scope ? Color("ReverseTextColor") : Color("TextColor").opacity(0.8))
-//                        }
-//                        .buttonStyle(.plain)
-//                    }
-//                    Spacer()
-//                }
-//                .transition(.opacity.combined(with: .move(edge: .top)))
-//                .padding(.top, 2)
-//            }
+            .animation(.snappy(duration: 0.24, extraBounce: 0.04), value: showExit)
+            .animation(.easeOut(duration: 0.15), value: searchText.isEmpty)
         }
         .padding(.horizontal, 20)
         .padding(.top, 5)

@@ -19,7 +19,7 @@ struct ExploreNoteCard: View {
                         .fill(Color("CardColor"))
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                                .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                         )
                 )
                 .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))

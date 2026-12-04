@@ -90,7 +90,7 @@ struct ExplorePromptSuggestionCard: View {
                 .fill(Color("CardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                 )
                 .shadow(
                     color: Color.black.opacity(0.025),
@@ -143,7 +143,7 @@ struct ExplorePromptSuggestionCard: View {
                 .fill(Color("CardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                 )
                 .shadow(
                     color: Color.black.opacity(0.03),
@@ -195,7 +195,7 @@ struct ExplorePromptSuggestionCard: View {
                 .fill(Color("CardColor"))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color("TextColor").opacity(0.08), lineWidth: 1)
+                        .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
                 )
                 .shadow(
                     color: Color.black.opacity(0.03),
