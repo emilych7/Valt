@@ -90,22 +90,27 @@ struct ExploreView: View {
     }
     
     private var searchResultsView: some View {
-        VStack(spacing: 0) {
-            if viewModel.isSearching && viewModel.userSuggestions.isEmpty && viewModel.filteredExploreNotes.isEmpty {
+        let trimmedQuery = viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        return VStack(spacing: 0) {
+            if trimmedQuery.isEmpty {
+                Spacer()
+            } else if viewModel.isSearching && viewModel.userSuggestions.isEmpty && viewModel.filteredExploreNotes.isEmpty {
                 VStack(spacing: 12) {
                     ProgressView()
-                        .padding(.top, 50)
+                        .padding(.top, 120)
                     Text("Searching...")
                         .font(.custom("OpenSans-Regular", size: 13))
-                        .foregroundColor(Color("TextColor").opacity(0.6))
+                        .foregroundColor(Color("TextColor"))
+                    Spacer()
                 }
                 .frame(maxWidth: .infinity)
             } else if viewModel.userSuggestions.isEmpty && viewModel.filteredExploreNotes.isEmpty && !viewModel.searchText.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 38, weight: .light))
-                        .foregroundColor(Color("TextColor").opacity(0.3))
-                        .padding(.top, 60)
+                        .foregroundColor(Color("TextColor").opacity(0.5))
+                        .padding(.top, 120)
                     
                     Text("No results for \"\(viewModel.searchText)\"")
                         .font(.custom("OpenSans-SemiBold", size: 16))
@@ -113,21 +118,18 @@ struct ExploreView: View {
                     
                     Text("Try searching for another username, note keyword, or topic.")
                         .font(.custom("OpenSans-Regular", size: 13))
-                        .foregroundColor(Color("TextColor").opacity(0.6))
+                        .foregroundColor(Color("TextColor"))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
+                    
+                    Spacer()
                 }
                 .frame(maxWidth: .infinity)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 14) {
+                    LazyVStack(alignment: .leading, spacing: 10) {
                         if (viewModel.searchScope == .all || viewModel.searchScope == .creators) && !viewModel.userSuggestions.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Creators")
-                                    .font(.custom("OpenSans-Bold", size: 11))
-                                    .foregroundColor(Color("TextColor").opacity(0.75))
-                                    .tracking(1)
-                                
                                 ForEach(viewModel.userSuggestions) { user in
                                     userSearchCell(user)
                                 }
@@ -135,26 +137,35 @@ struct ExploreView: View {
                         }
                         
                         if (viewModel.searchScope == .all || viewModel.searchScope == .notes) && !viewModel.filteredExploreNotes.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("\(viewModel.filteredExploreNotes.count) matching notes")
-                                    .font(.custom("OpenSans-Bold", size: 11))
-                                    .foregroundColor(Color("TextColor").opacity(0.75))
-                                    .tracking(1)
-                                
+                            VStack(alignment: .leading, spacing: 10) {
                                 ForEach(viewModel.filteredExploreNotes) { note in
-                                    noteSearchResultCell(note)
+                                    ExploreNoteCard(
+                                        note: note,
+                                        span: .spotlight,
+                                        onSelect: { note in
+                                            viewModel.selectedExploreNote = note
+                                        },
+                                        onAuthorTap: { author in
+                                            viewModel.selectUser(author)
+                                        },
+                                        onFavoriteToggle: { note in
+                                            viewModel.toggleFavorite(for: note)
+                                        }
+                                    )
                                 }
                             }
                         }
                     }
-                    .padding(.bottom, 60)
+                    .padding(.horizontal, 10)
+                    .padding(.top, 60)
+                    .padding(.bottom, 70)
                 }
-                .scrollDismissesKeyboard(.interactively)
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.always)
+                .scrollDismissesKeyboard(.immediately)
             }
-            Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, 50)
     }
 
     private func userSearchCell(_ user: OtherUser) -> some View {
@@ -178,7 +189,7 @@ struct ExploreView: View {
                     Image(systemName: "person.circle.fill")
                         .resizable()
                         .frame(width: 38, height: 38)
-                        .foregroundColor(Color("TextColor").opacity(0.6))
+                        .foregroundColor(Color("TextColor").opacity(0.75))
                 }
                 
                 VStack(alignment: .leading, spacing: 2) {
@@ -186,98 +197,20 @@ struct ExploreView: View {
                         .font(.custom("OpenSans-SemiBold", size: 14))
                         .foregroundColor(Color("TextColor"))
                     
-                    Text("Valt Creator")
-                        .font(.custom("OpenSans-Regular", size: 12))
-                        .foregroundColor(Color("TextColor").opacity(0.5))
+                    Text("Creator")
+                        .font(.custom("OpenSans-Regular", size: 13))
+                        .foregroundColor(Color("TextColor").opacity(0.75))
                 }
                 
                 Spacer()
                 
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Color("TextColor").opacity(0.3))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(Color("TextColor").opacity(0.5))
             }
             .padding(.vertical, 8)
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 12)
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-    
-    private func noteSearchResultCell(_ note: ExploreNote) -> some View {
-        Button {
-            viewModel.selectedExploreNote = note
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        if let url = URL(string: note.authorProfileImageURL), !note.authorProfileImageURL.isEmpty {
-                            AsyncImage(url: url) { phase in
-                                if let image = phase.image {
-                                    image.resizable().aspectRatio(contentMode: .fill)
-                                } else {
-                                    Image(systemName: "person.circle.fill")
-                                        .resizable()
-                                        .foregroundColor(Color("TextColor").opacity(0.4))
-                                }
-                            }
-                            .frame(width: 16, height: 16)
-                            .clipShape(Circle())
-                        } else {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .frame(width: 16, height: 16)
-                                .foregroundColor(Color("TextColor").opacity(0.4))
-                        }
-                        
-                        VStack (spacing: 10) {
-                            Text(note.authorUsername)
-                                .font(.custom("OpenSans-SemiBold", size: 12))
-                                .foregroundColor(Color("TextColor").opacity(0.7))
-                            
-                            Text(note.relativeTime)
-                                .font(.custom("OpenSans-Regular", size: 11))
-                                .foregroundColor(Color("TextColor").opacity(0.5))
-                        }
-                        
-                        Spacer()
-                        
-                        if note.isPrompted {
-                            Image("promptsIcon")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 15, height: 15)
-                        }
-                    }
-                    
-                    Text(note.title)
-                        .font(.custom("OpenSans-Bold", size: 14))
-                        .foregroundColor(Color("TextColor"))
-                        .lineLimit(1)
-                    
-                    Text(note.content)
-                        .font(.custom("OpenSans-Regular", size: 12))
-                        .foregroundColor(Color("TextColor").opacity(0.75))
-                        .lineLimit(2)
-                }
-                
-                Spacer()
-                
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(Color("TextColor").opacity(0.3))
-                    .padding(.top, 14)
-            }
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color("CardColor"))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(Color("BubbleColor").opacity(0.25), lineWidth: 1)
-                    )
-            )
-            .padding(.horizontal, 20)
         }
         .buttonStyle(.plain)
     }

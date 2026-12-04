@@ -197,9 +197,7 @@ final class ExploreViewModel: ObservableObject {
     }
 
     private func handleFocusChange(_ focused: Bool) {
-        Task {
-            tabManager?.setTabBarHidden(focused)
-        }
+        tabManager?.setTabBarHidden(focused)
     }
 
     func resetSearch() {

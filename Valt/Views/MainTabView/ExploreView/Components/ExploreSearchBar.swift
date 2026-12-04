@@ -34,21 +34,6 @@ struct ExploreSearchBar: View {
                             }
                             onSearchChanged()
                         }
-                    
-                    if !searchText.isEmpty {
-                        Button {
-                            let generator = UIImpactFeedbackGenerator(style: .light)
-                            generator.prepare()
-                            generator.impactOccurred()
-                            searchText = ""
-                            onSearchChanged()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundColor(Color("TextColor").opacity(0.75))
-                        }
-                        .transition(.scale.combined(with: .opacity))
-                    }
                 }
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
